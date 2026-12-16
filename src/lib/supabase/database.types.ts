@@ -1,0 +1,576 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "app_settings": {
+                  Row: {
+                    "bank_details": string | null,"company_name": string,"default_orientation_fee_paise": number,"default_reviewer_rate_paise": number,"id": number,"receipt_prefix": string,"updated_at": string,"upi_payee_name": string | null,"upi_vpa": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bank_details"?: string | null,"company_name"?: string,"default_orientation_fee_paise"?: number,"default_reviewer_rate_paise"?: number,"id"?: number,"receipt_prefix"?: string,"updated_at"?: string,"upi_payee_name"?: string | null,"upi_vpa"?: string | null
+                  }
+                  Update: {
+                    "bank_details"?: string | null,"company_name"?: string,"default_orientation_fee_paise"?: number,"default_reviewer_rate_paise"?: number,"id"?: number,"receipt_prefix"?: string,"updated_at"?: string,"upi_payee_name"?: string | null,"upi_vpa"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"id": number,"new_data": Json | null,"old_data": Json | null,"record_id": string,"table_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"record_id": string,"table_name": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"record_id"?: string,"table_name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"enrollments": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"current_week": number,"ended_on": string | null,"fresher_override": boolean,"id": string,"override_reason": string | null,"started_on": string,"status": Database["public"]['Enums']["enrollment_status"],"student_id": string,"track_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"current_week"?: number,"ended_on"?: string | null,"fresher_override"?: boolean,"id"?: string,"override_reason"?: string | null,"started_on"?: string,"status"?: Database["public"]['Enums']["enrollment_status"],"student_id": string,"track_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"current_week"?: number,"ended_on"?: string | null,"fresher_override"?: boolean,"id"?: string,"override_reason"?: string | null,"started_on"?: string,"status"?: Database["public"]['Enums']["enrollment_status"],"student_id"?: string,"track_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enrollments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollments_track_id_fkey"
+      columns: ["track_id"]
+isOneToOne: false
+      referencedRelation: "tracks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leads": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string | null,"full_name": string,"id": string,"interested_track": string | null,"next_follow_up_on": string | null,"notes": string | null,"phone": string | null,"source": string | null,"status": Database["public"]['Enums']["lead_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"full_name": string,"id"?: string,"interested_track"?: string | null,"next_follow_up_on"?: string | null,"notes"?: string | null,"phone"?: string | null,"source"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"full_name"?: string,"id"?: string,"interested_track"?: string | null,"next_follow_up_on"?: string | null,"notes"?: string | null,"phone"?: string | null,"source"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_interested_track_fkey"
+      columns: ["interested_track"]
+isOneToOne: false
+      referencedRelation: "tracks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orientations": {
+                  Row: {
+                    "completed_at": string | null,"conducted_by": string | null,"created_at": string,"created_by": string | null,"fee_paise": number,"id": string,"meeting_url": string | null,"notes": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["session_status"],"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"conducted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"fee_paise": number,"id"?: string,"meeting_url"?: string | null,"notes"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["session_status"],"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"conducted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"fee_paise"?: number,"id"?: string,"meeting_url"?: string | null,"notes"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orientations_conducted_by_fkey"
+      columns: ["conducted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orientations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orientations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"description": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"notes": string | null,"orientation_id": string | null,"paid_at": string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"receipt_number": string | null,"recorded_by": string | null,"review_id": string | null,"status": Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose"?: Database["public"]['Enums']["payment_purpose"],"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id"?: string,"transaction_ref"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_orientation_id_fkey"
+      columns: ["orientation_id"]
+isOneToOne: false
+      referencedRelation: "orientations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"full_name": string,"id": string,"is_active"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"review_scorecards": {
+                  Row: {
+                    "communication": number,"concept_clarity": number,"implementation": number,"improvements": string | null,"problem_solving": number,"review_id": string,"strengths": string | null,"submitted_at": string,"submitted_by": string | null,"summary": string,"visible_to_student": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "communication": number,"concept_clarity": number,"implementation": number,"improvements"?: string | null,"problem_solving": number,"review_id": string,"strengths"?: string | null,"submitted_at"?: string,"submitted_by"?: string | null,"summary": string,"visible_to_student"?: boolean
+                  }
+                  Update: {
+                    "communication"?: number,"concept_clarity"?: number,"implementation"?: number,"improvements"?: string | null,"problem_solving"?: number,"review_id"?: string,"strengths"?: string | null,"submitted_at"?: string,"submitted_by"?: string | null,"summary"?: string,"visible_to_student"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_scorecards_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: true
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_scorecards_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviewer_earnings": {
+                  Row: {
+                    "amount_paise": number | null,"created_at": string,"id": string,"minutes": number,"payout_id": string | null,"rate_paise": number,"review_id": string,"reviewer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise"?: never,"created_at"?: string,"id"?: string,"minutes": number,"payout_id"?: string | null,"rate_paise": number,"review_id": string,"reviewer_id": string
+                  }
+                  Update: {
+                    "amount_paise"?: never,"created_at"?: string,"id"?: string,"minutes"?: number,"payout_id"?: string | null,"rate_paise"?: number,"review_id"?: string,"reviewer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviewer_earnings_payout_id_fkey"
+      columns: ["payout_id"]
+isOneToOne: false
+      referencedRelation: "reviewer_payouts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviewer_earnings_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: true
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviewer_earnings_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "reviewers"
+      referencedColumns: ["profile_id"]
+    }
+                  ]
+                },"reviewer_payouts": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"notes": string | null,"paid_on": string,"recorded_by": string | null,"reference": string | null,"reviewer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on"?: string,"recorded_by"?: string | null,"reference"?: string | null,"reviewer_id": string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on"?: string,"recorded_by"?: string | null,"reference"?: string | null,"reviewer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviewer_payouts_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviewer_payouts_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "reviewers"
+      referencedColumns: ["profile_id"]
+    }
+                  ]
+                },"reviewers": {
+                  Row: {
+                    "created_at": string,"expertise": (string)[],"hourly_rate_paise": number,"is_active": boolean,"is_external": boolean,"profile_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expertise"?: (string)[],"hourly_rate_paise": number,"is_active"?: boolean,"is_external"?: boolean,"profile_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"expertise"?: (string)[],"hourly_rate_paise"?: number,"is_active"?: boolean,"is_external"?: boolean,"profile_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviewers_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviews": {
+                  Row: {
+                    "attempt": number,"completed_at": string | null,"created_at": string,"created_by": string | null,"duration_minutes": number,"enrollment_id": string,"id": string,"meeting_url": string | null,"module_id": string | null,"outcome": Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reviewer_id": string,"scheduled_at": string,"status": Database["public"]['Enums']["session_status"],"updated_at": string,"week_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id": string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reviewer_id": string,"scheduled_at": string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number": number
+                  }
+                  Update: {
+                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id"?: string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise"?: number,"reviewer_id"?: string,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_enrollment_id_fkey"
+      columns: ["enrollment_id"]
+isOneToOne: false
+      referencedRelation: "enrollments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_module_id_fkey"
+      columns: ["module_id"]
+isOneToOne: false
+      referencedRelation: "roadmap_modules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "reviewers"
+      referencedColumns: ["profile_id"]
+    }
+                  ]
+                },"roadmap_modules": {
+                  Row: {
+                    "created_at": string,"deliverables": string | null,"enrollment_id": string,"id": string,"objectives": string | null,"resources": NonNullable<Json>,"status": Database["public"]['Enums']["module_status"],"title": string,"updated_at": string,"week_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id": string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"title": string,"updated_at"?: string,"week_number": number
+                  }
+                  Update: {
+                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id"?: string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"title"?: string,"updated_at"?: string,"week_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "roadmap_modules_enrollment_id_fkey"
+      columns: ["enrollment_id"]
+isOneToOne: false
+      referencedRelation: "enrollments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"students": {
+                  Row: {
+                    "assessed_level": Database["public"]['Enums']["skill_level"] | null,"assessment_notes": string | null,"city": string | null,"created_at": string,"created_by": string | null,"current_activity": string | null,"education": string | null,"email": string,"full_name": string,"github_url": string | null,"goal": string,"id": string,"is_fresher": boolean,"lead_id": string | null,"linkedin_url": string | null,"past_experience": string | null,"phone": string | null,"portfolio_url": string | null,"profile_id": string | null,"skills": (string)[],"status": Database["public"]['Enums']["student_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessed_level"?: Database["public"]['Enums']["skill_level"] | null,"assessment_notes"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_activity"?: string | null,"education"?: string | null,"email": string,"full_name": string,"github_url"?: string | null,"goal": string,"id"?: string,"is_fresher": boolean,"lead_id"?: string | null,"linkedin_url"?: string | null,"past_experience"?: string | null,"phone"?: string | null,"portfolio_url"?: string | null,"profile_id"?: string | null,"skills"?: (string)[],"status"?: Database["public"]['Enums']["student_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "assessed_level"?: Database["public"]['Enums']["skill_level"] | null,"assessment_notes"?: string | null,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_activity"?: string | null,"education"?: string | null,"email"?: string,"full_name"?: string,"github_url"?: string | null,"goal"?: string,"id"?: string,"is_fresher"?: boolean,"lead_id"?: string | null,"linkedin_url"?: string | null,"past_experience"?: string | null,"phone"?: string | null,"portfolio_url"?: string | null,"profile_id"?: string | null,"skills"?: (string)[],"status"?: Database["public"]['Enums']["student_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "students_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "students_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: true
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "students_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tracks": {
+                  Row: {
+                    "allows_freshers": boolean,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allows_freshers"?: boolean,"created_at"?: string,"description"?: string | null,"id": string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "allows_freshers"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "admin_dashboard_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_update_profile":
+{ Args: { "p_is_active": boolean,"p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
+"complete_orientation":
+{ Args: { "p_level": Database["public"]['Enums']["skill_level"],"p_notes": string,"p_orientation_id": string }; Returns: undefined
+                           },
+"current_app_role":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
+                           },
+"current_student_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"enroll_student":
+{ Args: { "p_fresher_override": boolean,"p_override_reason": string,"p_student_id": string,"p_track_id": string }; Returns: string
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"record_reviewer_payout":
+{ Args: { "p_earning_ids": (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_notes": string,"p_paid_on": string,"p_reference": string,"p_reviewer_id": string }; Returns: string
+                           },
+"reviewer_balances":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "paid_paise": number,"reviewer_id": string,"unpaid_count": number,"unpaid_paise": number
+            }[]
+                           },
+"reviewer_can_access_enrollment":
+{ Args: { "p_enrollment_id": string }; Returns: boolean
+                           },
+"reviewer_can_access_student":
+{ Args: { "p_student_id": string }; Returns: boolean
+                           },
+"student_owns_enrollment":
+{ Args: { "p_enrollment_id": string }; Returns: boolean
+                           },
+"submit_review_scorecard":
+{ Args: { "p_communication": number,"p_concept_clarity": number,"p_implementation": number,"p_improvements": string,"p_outcome": Database["public"]['Enums']["review_outcome"],"p_problem_solving": number,"p_review_id": string,"p_strengths": string,"p_summary": string,"p_visible_to_student": boolean }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "app_role": "admin"|"reviewer"|"employee"|"student","enrollment_status": "active"|"switched"|"completed"|"dropped","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","module_status": "not_started"|"in_progress"|"completed"|"repeat","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","review_outcome": "pass"|"repeat","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "app_role": ["admin", "reviewer", "employee", "student"],"enrollment_status": ["active", "switched", "completed", "dropped"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"review_outcome": ["pass", "repeat"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"]
+          }
+        }
+} as const
