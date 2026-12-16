@@ -8,12 +8,11 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
 
-import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/primitives";
 import { createClient } from "@/lib/supabase/server";
 
 import { describeAuditEvent, type Activity, type ActivityKind } from "./activity";
+import { Timeline } from "./timeline";
 
 const icons: Record<ActivityKind, LucideIcon> = {
   student: GraduationCap,
@@ -34,10 +33,6 @@ const tagTones: Record<ActivityKind, "blue" | "green" | "amber" | "slate"> = {
   enrollment: "blue",
   payout: "green",
 };
-
-const weekdayFormat = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" });
-const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 /** Recent business events across the company, newest first. Admin only (RLS). */
 export async function LiveFeed({ limit = 8 }: { limit?: number }) {
@@ -62,42 +57,26 @@ export async function LiveFeed({ limit = 8 }: { limit?: number }) {
   const actorName = new Map((actors ?? []).map((a) => [a.id, a.full_name]));
 
   return (
-    <Card className="h-full">
-      <CardHeader title="Live feed" description="Latest activity across SBS" />
-      {events.length === 0 ? (
-        <EmptyState title="No activity yet" description="New students, payments and reviews appear here." />
-      ) : (
-        <ol className="space-y-3 px-4 pb-5">
-          {events.map((event) => {
-            const Icon = icons[event.kind];
-            const at = new Date(event.at);
-            const actor = event.actorId ? actorName.get(event.actorId) : null;
-            return (
-              <li key={event.id} className="flex gap-3">
-                <div className="flex w-14 shrink-0 flex-col items-center pt-1 text-center">
-                  <span className="text-ink ring-line grid size-10 place-items-center rounded-full bg-white ring-1">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="text-ink mt-1.5 text-[11px] font-medium">{weekdayFormat.format(at)}</span>
-                  <span className="text-ink text-[11px] font-medium whitespace-nowrap">{dayFormat.format(at)}</span>
-                  <span className="text-muted text-[11px]">{timeFormat.format(at)}</span>
-                </div>
-                <Link
-                  href={event.href}
-                  className="hover:ring-brand-200 ring-line/80 min-w-0 flex-1 rounded-2xl bg-white p-3.5 ring-1 transition-shadow hover:shadow-md"
-                >
-                  <p className="text-ink truncate text-sm font-semibold">{event.title}</p>
-                  {event.detail && <p className="text-muted mt-0.5 truncate text-xs">{event.detail}</p>}
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <Badge tone={tagTones[event.kind]}>{event.tag}</Badge>
-                    {actor && <span className="text-muted truncate text-xs">by {actor}</span>}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </Card>
+    <Timeline
+      title="Live feed"
+      description="Latest activity across SBS"
+      empty="No activity yet"
+      emptyHint="New students, payments and reviews appear here."
+      className="h-full"
+      items={events.map((event) => {
+        const actor = event.actorId ? actorName.get(event.actorId) : null;
+        return {
+          id: event.id,
+          icon: icons[event.kind],
+          title: event.title,
+          detail: event.detail,
+          tag: event.tag,
+          tagTone: tagTones[event.kind],
+          aside: actor ? `by ${actor}` : undefined,
+          href: event.href,
+          at: event.at,
+        };
+      })}
+    />
   );
 }

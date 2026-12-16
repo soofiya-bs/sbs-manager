@@ -27,6 +27,9 @@ export type Activity = {
 
 type Json = Record<string, unknown>;
 
+/** "agentic_ai" → "Agentic AI". */
+export const trackLabel = (id: string | null) => (id ? humanize(id).replace(/\bai\b/gi, "AI") : "Track");
+
 const asObject = (value: unknown): Json =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
 const str = (value: unknown) => (typeof value === "string" && value ? value : null);
@@ -158,7 +161,7 @@ export function describeAuditEvent(row: AuditRow): Activity | null {
         ...base,
         kind: "enrollment",
         title: "Enrolled in a track",
-        detail: humanize(str(next.track_id) ?? "track"),
+        detail: trackLabel(str(next.track_id)),
         tag: next.fresher_override === true ? "Override" : "Enrolled",
         href: `/students/${student}`,
       };

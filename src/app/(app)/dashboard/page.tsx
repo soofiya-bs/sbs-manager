@@ -23,7 +23,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
       {user.role === "admin" && <AdminDashboard user={user} />}
       {user.role === "reviewer" && <ReviewerDashboard user={user} />}
-      {user.role === "student" && <StudentDashboard />}
+      {user.role === "student" && <StudentDashboard user={user} />}
       {user.role === "employee" && (
         <Notice>Your workspace (tasks, work logs and expense claims) arrives in the next release.</Notice>
       )}

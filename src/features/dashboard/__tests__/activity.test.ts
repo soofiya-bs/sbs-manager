@@ -58,6 +58,10 @@ describe("describeAuditEvent", () => {
       describeAuditEvent(row({ table_name: "enrollments", new_data: { student_id: "s-9", track_id: "agentic_ai" } }))
         ?.href,
     ).toBe("/students/s-9");
+    expect(
+      describeAuditEvent(row({ table_name: "enrollments", new_data: { student_id: "s-9", track_id: "agentic_ai" } }))
+        ?.detail,
+    ).toBe("Agentic AI");
   });
 
   it("ignores uninteresting or malformed rows", () => {

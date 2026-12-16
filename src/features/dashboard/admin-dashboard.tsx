@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Avatar, Card, CardHeader, SummaryTile } from "@/components/ui/primitives";
+import { Card, CardHeader, SummaryTile } from "@/components/ui/primitives";
 import type { CurrentUser } from "@/lib/auth/dal";
 import { formatDate, formatDateTime, todayIst } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { describePayment } from "../payments/describe";
 import { LiveFeed } from "./live-feed";
+import { daysSince, ProfileHero, updatedLabel } from "./profile-hero";
 import { parseSummary } from "./summary";
 import { TaskList, type Task } from "./task-list";
 
@@ -123,10 +124,8 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
   }));
 
   const sessionsThisWeek = (upcomingReviewCount.count ?? 0) + (upcomingOrientationCount.count ?? 0);
-  const daysOnPlatform = profileRes.data
-    ? Math.max(1, Math.ceil((now.getTime() - new Date(profileRes.data.created_at).getTime()) / 86_400_000))
-    : null;
-  const updated = `Updated ${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(now)}`;
+  const daysOnPlatform = daysSince(profileRes.data?.created_at, now);
+  const updated = updatedLabel(now);
 
   const stats = [
     {
@@ -153,29 +152,17 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 space-y-6">
-        <Card className="p-6">
-          <div className="flex flex-wrap items-center gap-5">
-            <Avatar name={user.fullName} size="lg" />
-            <div className="min-w-0">
-              <p className="text-ink text-xl font-semibold tracking-tight">{user.fullName}</p>
-              <p className="text-muted mt-0.5 text-sm">
-                <span className="text-ink font-medium">Administrator</span>
-                {daysOnPlatform && ` · ${daysOnPlatform} day${daysOnPlatform === 1 ? "" : "s"} on SBS Manager`}
-              </p>
-              <p className="text-muted mt-2 text-sm">{user.email}</p>
-            </div>
-          </div>
-          <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="text-muted text-sm">{stat.label}</dt>
-                <dd className="text-ink mt-1 text-2xl font-semibold tracking-tight">{stat.value}</dd>
-                <dd className="text-muted text-xs">{stat.hint}</dd>
-                <span className={`mt-3 block h-1.5 rounded-full ${stat.bar}`} aria-hidden />
-              </div>
-            ))}
-          </dl>
-        </Card>
+        <ProfileHero
+          name={user.fullName}
+          email={user.email}
+          stats={stats}
+          subtitle={
+            <>
+              <span className="text-ink font-medium">Administrator</span>
+              {daysOnPlatform && ` · ${daysOnPlatform} day${daysOnPlatform === 1 ? "" : "s"} on SBS Manager`}
+            </>
+          }
+        />
 
         <Card>
           <CardHeader title="My summary" description="What needs your attention" />
