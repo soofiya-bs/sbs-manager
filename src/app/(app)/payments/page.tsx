@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Pagination } from "@/components/ui/pagination";
 import { Card, EmptyState, PageHeader, StatCard, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { describePayment } from "@/features/payments/describe";
 import { parseSummary } from "@/features/dashboard/summary";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
+import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import { Constants } from "@/lib/supabase/database.types";
 import { cn, humanize } from "@/lib/utils";
@@ -22,17 +24,20 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
     typeof params.status === "string" && (STATUSES as readonly string[]).includes(params.status)
       ? (params.status as (typeof STATUSES)[number])
       : "pending";
+  const page = parsePage(params.page);
 
   const supabase = await createClient();
-  const [{ data: payments, error }, { data: summary }] = await Promise.all([
+  const [{ data: payments, count, error }, { data: summary }] = await Promise.all([
     supabase
       .from("payments")
       .select(
         "id, purpose, description, amount_paise, status, receipt_number, created_at, paid_at, students(id, full_name), reviews(week_number, attempt)",
+        { count: "exact" },
       )
       .eq("status", status)
       .order(status === "paid" ? "paid_at" : "created_at", { ascending: false })
-      .limit(100),
+      .order("id")
+      .range(...pageRange(page)),
     supabase.rpc("admin_dashboard_summary"),
   ]);
   if (error) throw error;
@@ -100,6 +105,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
           </Table>
         )}
       </Card>
+      <Pagination basePath="/payments" filters={{ status }} page={page} totalPages={totalPages(count)} />
     </>
   );
 }

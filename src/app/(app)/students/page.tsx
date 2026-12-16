@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LinkButton } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
 import { Input } from "@/components/ui/form";
 import { Badge, Card, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { STUDENT_STATUSES } from "@/features/students/schemas";
 import { requireRole } from "@/lib/auth/dal";
+import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import { humanize } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Students" };
-
-const PAGE_SIZE = 50;
 
 export default async function StudentsPage({ searchParams }: PageProps<"/students">) {
   await requireRole("admin");
@@ -21,7 +21,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
     typeof params.status === "string" && (STUDENT_STATUSES as readonly string[]).includes(params.status)
       ? (params.status as (typeof STUDENT_STATUSES)[number])
       : undefined;
-  const page = Math.max(1, Number.parseInt(typeof params.page === "string" ? params.page : "1", 10) || 1);
+  const page = parsePage(params.page);
 
   const supabase = await createClient();
   let query = supabase
@@ -31,7 +31,8 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    .order("id")
+    .range(...pageRange(page));
 
   if (status) query = query.eq("status", status);
   if (q) {
@@ -42,7 +43,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
 
   const { data: students, count, error } = await query;
   if (error) throw error;
-  const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  const pages = totalPages(count);
 
   return (
     <>
@@ -129,33 +130,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
         )}
       </Card>
 
-      {totalPages > 1 && (
-        <nav aria-label="Pagination" className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-muted">
-            Page {page} of {totalPages}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <LinkButton variant="secondary" size="sm" href={pageHref(page - 1, q, status)}>
-                Previous
-              </LinkButton>
-            )}
-            {page < totalPages && (
-              <LinkButton variant="secondary" size="sm" href={pageHref(page + 1, q, status)}>
-                Next
-              </LinkButton>
-            )}
-          </div>
-        </nav>
-      )}
+      <Pagination basePath="/students" filters={{ q, status }} page={page} totalPages={pages} />
     </>
   );
-}
-
-function pageHref(page: number, q: string, status?: string) {
-  const params = new URLSearchParams();
-  if (q) params.set("q", q);
-  if (status) params.set("status", status);
-  params.set("page", String(page));
-  return `/students?${params.toString()}`;
 }

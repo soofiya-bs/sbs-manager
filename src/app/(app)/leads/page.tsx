@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LinkButton } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
 import { Card, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { LEAD_STATUSES } from "@/features/leads/schemas";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate, todayIst } from "@/lib/dates";
+import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import { cn, humanize } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Leads" };
-
-const PAGE_SIZE = 50;
 
 export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
   await requireRole("admin");
@@ -20,17 +20,19 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
     typeof params.status === "string" && (LEAD_STATUSES as readonly string[]).includes(params.status)
       ? (params.status as (typeof LEAD_STATUSES)[number])
       : undefined;
+  const page = parsePage(params.page);
 
   const supabase = await createClient();
   let query = supabase
     .from("leads")
-    .select("id, full_name, email, phone, status, next_follow_up_on, source, tracks(name)")
+    .select("id, full_name, email, phone, status, next_follow_up_on, source, tracks(name)", { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(PAGE_SIZE);
+    .order("id")
+    .range(...pageRange(page));
   if (status) query = query.eq("status", status);
   else query = query.not("status", "in", "(converted,lost)");
 
-  const { data: leads, error } = await query;
+  const { data: leads, count, error } = await query;
   if (error) throw error;
   const today = todayIst();
 
@@ -97,6 +99,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
           </Table>
         )}
       </Card>
+      <Pagination basePath="/leads" filters={{ status }} page={page} totalPages={totalPages(count)} />
     </>
   );
 }

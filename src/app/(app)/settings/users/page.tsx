@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
+import { Pagination } from "@/components/ui/pagination";
 import { Card, CardBody, CardHeader, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { updateUserAccess } from "@/features/users/actions";
 import { InviteForm, UserAccessForm } from "@/features/users/forms";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate } from "@/lib/dates";
+import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import { Constants } from "@/lib/supabase/database.types";
 
@@ -12,14 +14,21 @@ export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage({ searchParams }: PageProps<"/settings/users">) {
   const me = await requireRole("admin");
-  const { role } = await searchParams;
+  const params = await searchParams;
+  const role = params.role;
+  const page = parsePage(params.page);
 
   const supabase = await createClient();
-  const { data: users, error } = await supabase
+  const {
+    data: users,
+    count,
+    error,
+  } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, is_active, created_at")
+    .select("id, full_name, email, role, is_active, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(500);
+    .order("id")
+    .range(...pageRange(page));
   if (error) throw error;
 
   return (
@@ -72,6 +81,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/settings/u
             </tbody>
           </Table>
         </Card>
+        <Pagination basePath="/settings/users" page={page} totalPages={totalPages(count)} />
       </div>
     </>
   );

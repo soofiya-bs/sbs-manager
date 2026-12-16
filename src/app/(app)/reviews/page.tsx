@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Pagination } from "@/components/ui/pagination";
 import { Card, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { requireReviewerAccess } from "@/lib/auth/dal";
 import { formatDateTime } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
+import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
   const params = await searchParams;
   const view: View = typeof params.view === "string" && params.view in VIEWS ? (params.view as View) : "upcoming";
   const mine = user.role === "reviewer" || params.mine === "1";
+  const page = parsePage(params.page);
 
   const supabase = await createClient();
   const now = new Date().toISOString();
@@ -30,16 +33,18 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
     .from("reviews")
     .select(
       "id, week_number, attempt, scheduled_at, duration_minutes, status, outcome, price_paise, reviewer_id, reviewers(profiles(full_name)), enrollments(students(full_name), tracks(name))",
+      { count: "exact" },
     )
-    .limit(100);
+    .range(...pageRange(page));
 
   if (mine) query = query.eq("reviewer_id", user.id);
   if (view === "upcoming") query = query.eq("status", "scheduled").gte("scheduled_at", now).order("scheduled_at");
   else if (view === "awaiting") query = query.eq("status", "scheduled").lt("scheduled_at", now).order("scheduled_at");
   else if (view === "completed") query = query.eq("status", "completed").order("scheduled_at", { ascending: false });
   else query = query.order("scheduled_at", { ascending: false });
+  query = query.order("id");
 
-  const { data: reviews, error } = await query;
+  const { data: reviews, count, error } = await query;
   if (error) throw error;
 
   const href = (v: View) => `/reviews?view=${v}${user.role === "admin" && mine ? "&mine=1" : ""}`;
@@ -118,6 +123,12 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
           </Table>
         )}
       </Card>
+      <Pagination
+        basePath="/reviews"
+        filters={{ view, mine: user.role === "admin" && mine ? "1" : undefined }}
+        page={page}
+        totalPages={totalPages(count)}
+      />
     </>
   );
 }
