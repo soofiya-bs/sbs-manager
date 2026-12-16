@@ -83,6 +83,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"expense_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"is_active"?: boolean,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount_paise": number,"category_id": string,"claimant_id": string | null,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"receipt_path": string | null,"reimbursed_on": string | null,"reimbursement_ref": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at": string,"vendor": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"category_id": string,"claimant_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at"?: string,"vendor"?: string | null
+                  }
+                  Update: {
+                    "amount_paise"?: number,"category_id"?: string,"claimant_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on"?: string,"status"?: Database["public"]['Enums']["expense_status"],"title"?: string,"updated_at"?: string,"vendor"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "expense_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_claimant_id_fkey"
+      columns: ["claimant_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"leads": {
                   Row: {
                     "created_at": string,"created_by": string | null,"email": string | null,"full_name": string,"id": string,"interested_track": string | null,"next_follow_up_on": string | null,"notes": string | null,"phone": string | null,"source": string | null,"status": Database["public"]['Enums']["lead_status"],"updated_at": string
@@ -425,6 +477,9 @@ isOneToOne: true
 "enroll_student":
 { Args: { "p_fresher_override": boolean,"p_override_reason": string,"p_student_id": string,"p_track_id": string }; Returns: string
                            },
+"finance_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -450,7 +505,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "app_role": "admin"|"reviewer"|"employee"|"student","enrollment_status": "active"|"switched"|"completed"|"dropped","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","module_status": "not_started"|"in_progress"|"completed"|"repeat","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","review_outcome": "pass"|"repeat","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped"
+            "app_role": "admin"|"reviewer"|"employee"|"student","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","module_status": "not_started"|"in_progress"|"completed"|"repeat","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","review_outcome": "pass"|"repeat","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -570,7 +625,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["admin", "reviewer", "employee", "student"],"enrollment_status": ["active", "switched", "completed", "dropped"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"review_outcome": ["pass", "repeat"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"]
+            "app_role": ["admin", "reviewer", "employee", "student"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"review_outcome": ["pass", "repeat"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"]
           }
         }
 } as const

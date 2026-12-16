@@ -57,7 +57,7 @@ insert into public.students (id, profile_id, full_name, email, is_fresher, goal)
   ('50000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'Fresher One', 'stu1@sbs.test', true, 'Get a job in AI'),
   ('50000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Experienced Two', 'stu2@sbs.test', false, 'Build agents');
 
-select is((select count(*)::int from public.students), 2, 'admin can create and read students');
+select is((select count(*)::int from public.students where email like '%@sbs.test'), 2, 'admin can create and read students');
 
 -- Fresher rule
 select throws_like(
@@ -163,7 +163,8 @@ select '80000000-0000-0000-0000-000000000002', id, 1, 'b0000000-0000-0000-0000-0
 from public.enrollments where student_id = '50000000-0000-0000-0000-000000000002' and status = 'active';
 select is((select attempt from public.reviews where id = '80000000-0000-0000-0000-000000000002'), 2,
   'the repeat review is attempt 2');
-select is((select count(*)::int from public.payments where review_id is not null and status = 'pending'), 2,
+select is((select count(*)::int from public.payments where student_id = '50000000-0000-0000-0000-000000000002'
+                                                  and review_id is not null and status = 'pending'), 2,
   'the repeat review is charged again');
 
 select pg_temp.login('b0000000-0000-0000-0000-000000000001');
@@ -178,7 +179,7 @@ select is((select current_week from public.enrollments where student_id = '50000
 -- Payouts cannot double-pay
 select lives_ok(
   $$ select public.record_reviewer_payout('b0000000-0000-0000-0000-000000000001',
-       array(select id from public.reviewer_earnings), 'upi', 'UTR9', current_date, '') $$,
+       array(select id from public.reviewer_earnings where reviewer_id = 'b0000000-0000-0000-0000-000000000001'), 'upi', 'UTR9', current_date, '') $$,
   'admin pays the reviewer');
 select throws_like(
   $$ select public.record_reviewer_payout('b0000000-0000-0000-0000-000000000001',
