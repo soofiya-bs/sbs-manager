@@ -4,7 +4,7 @@ import {
   Banknote,
   ClipboardCheck,
   GraduationCap,
-  LayoutDashboard,
+  LayoutGrid,
   Settings,
   UserCog,
   UserPlus,
@@ -17,10 +17,10 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-import type { NavIcon, NavItem } from "./navigation";
+import type { NavGroup, NavIcon, NavItem } from "./navigation";
 
 const icons: Record<NavIcon, LucideIcon> = {
-  dashboard: LayoutDashboard,
+  dashboard: LayoutGrid,
   leads: UserPlus,
   students: GraduationCap,
   reviews: ClipboardCheck,
@@ -31,32 +31,75 @@ const icons: Record<NavIcon, LucideIcon> = {
   settings: Settings,
 };
 
-function isActive(pathname: string, href: string, items: NavItem[]) {
+function isActive(pathname: string, href: string, all: NavItem[]) {
   if (pathname === href) return true;
   if (!pathname.startsWith(`${href}/`)) return false;
   // Prefer the most specific match (e.g. /settings/users over /settings).
-  return !items.some((other) => other.href !== href && other.href.startsWith(href) && pathname.startsWith(other.href));
+  return !all.some((other) => other.href !== href && other.href.startsWith(href) && pathname.startsWith(other.href));
 }
 
-export function SidebarNav({ items }: { items: NavItem[] }) {
+/** Vertical navigation: icon bubbles, with a dark pill for the current page. */
+export function SidebarNav({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
+  const all = groups.flatMap((g) => g.items);
 
   return (
-    <nav aria-label="Main" className="flex flex-col gap-1">
-      {items.map((item) => {
-        const Icon = icons[item.icon];
-        const active = isActive(pathname, item.href, items);
+    <nav aria-label="Main" className="flex flex-col gap-6">
+      {groups.map((group, i) => (
+        <div key={group.label ?? i}>
+          {group.label && <p className="text-ink mb-2 px-2 text-sm font-semibold">{group.label}</p>}
+          <ul className="flex flex-col gap-1">
+            {group.items.map((item) => {
+              const Icon = icons[item.icon];
+              const active = isActive(pathname, item.href, all);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-full p-1.5 pr-4 text-sm font-medium transition-colors",
+                      active ? "bg-navy-900 text-white shadow-md" : "text-ink hover:bg-white/70",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "grid size-9 place-items-center rounded-full",
+                        active ? "bg-white/15" : "bg-white/80 ring-1 ring-white",
+                      )}
+                    >
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** Compact horizontal navigation for small screens. */
+export function MobileNav({ groups }: { groups: NavGroup[] }) {
+  const pathname = usePathname();
+  const all = groups.flatMap((g) => g.items);
+  return (
+    <nav aria-label="Main" className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3">
+      {all.map((item) => {
+        const active = isActive(pathname, item.href, all);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active ? "bg-white/15 text-white" : "text-brand-100 hover:bg-white/10 hover:text-white",
+              "shrink-0 rounded-full px-4 py-2 text-sm font-medium",
+              active ? "bg-navy-900 text-white" : "text-ink bg-white/80 ring-1 ring-white",
             )}
           >
-            <Icon className="size-4" aria-hidden />
             {item.label}
           </Link>
         );

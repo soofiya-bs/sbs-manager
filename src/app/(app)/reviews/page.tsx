@@ -73,7 +73,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
             aria-current={v === view ? "page" : undefined}
             className={cn(
               "rounded-full px-3 py-1 text-sm ring-1 ring-inset",
-              v === view ? "bg-brand-700 ring-brand-700 text-white" : "ring-line hover:bg-brand-50 bg-white",
+              v === view ? "bg-navy-900 ring-navy-900 text-white" : "ring-line hover:bg-brand-50 bg-white",
             )}
           >
             {VIEWS[v]}

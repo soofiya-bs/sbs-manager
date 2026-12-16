@@ -22,10 +22,13 @@ export function TaskList({
       {tasks.length === 0 ? (
         <EmptyState title={empty} />
       ) : (
-        <ul className="divide-line divide-y">
+        <ul className="space-y-1.5 px-3 pb-4">
           {tasks.map((t) => (
             <li key={t.id}>
-              <Link href={t.href} className="hover:bg-brand-50/60 flex items-center justify-between gap-4 px-5 py-3">
+              <Link
+                href={t.href}
+                className="ring-line/60 hover:ring-brand-200 flex items-center justify-between gap-4 rounded-2xl bg-white/70 px-4 py-3 ring-1 transition-colors hover:bg-white"
+              >
                 <span className="text-ink text-sm font-medium">{t.title}</span>
                 <span className={t.urgent ? "text-danger text-xs font-medium" : "text-muted text-xs"}>{t.meta}</span>
               </Link>

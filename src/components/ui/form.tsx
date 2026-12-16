@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
 const controlClasses =
-  "block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink shadow-xs placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-50 aria-invalid:border-danger aria-invalid:ring-red-100";
+  "block w-full rounded-xl border border-line bg-white/90 px-3.5 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 aria-invalid:border-danger aria-invalid:ring-red-100";
 
 type FieldProps = {
   label: string;
@@ -105,7 +105,7 @@ export function FormMessage({ state }: { state: ActionState }) {
     <p
       role={isError ? "alert" : "status"}
       className={cn(
-        "rounded-lg border px-3 py-2 text-sm",
+        "rounded-2xl border px-4 py-2.5 text-sm",
         isError ? "border-red-200 bg-red-50 text-red-800" : "border-green-200 bg-green-50 text-green-800",
       )}
     >

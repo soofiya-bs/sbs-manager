@@ -63,7 +63,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
             aria-current={s === status ? "page" : undefined}
             className={cn(
               "rounded-full px-3 py-1 text-sm ring-1 ring-inset",
-              s === status ? "bg-brand-700 ring-brand-700 text-white" : "ring-line hover:bg-brand-50 bg-white",
+              s === status ? "bg-navy-900 ring-navy-900 text-white" : "ring-line hover:bg-brand-50 bg-white",
             )}
           >
             {humanize(s)}

@@ -1,9 +1,16 @@
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn, humanize } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("border-line rounded-xl border bg-white shadow-xs", className)} {...props} />;
+  return (
+    <section
+      className={cn("rounded-card shadow-soft bg-white/85 ring-1 ring-white backdrop-blur-sm", className)}
+      {...props}
+    />
+  );
 }
 
 export function CardHeader({
@@ -18,9 +25,9 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("border-line flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4", className)}>
+    <div className={cn("flex flex-wrap items-start justify-between gap-3 px-6 pt-5 pb-3", className)}>
       <div>
-        <h2 className="text-ink text-base font-semibold">{title}</h2>
+        <h2 className="text-ink text-lg font-semibold tracking-tight">{title}</h2>
         {description && <p className="text-muted mt-0.5 text-sm">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -29,7 +36,7 @@ export function CardHeader({
 }
 
 export function CardBody({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("px-5 py-4", className)} {...props} />;
+  return <div className={cn("px-6 pt-2 pb-6", className)} {...props} />;
 }
 
 export function PageHeader({
@@ -44,10 +51,10 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && <div className="text-muted mb-1 text-sm">{eyebrow}</div>}
-        <h1 className="text-ink text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-ink text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
         {description && <p className="text-muted mt-1 text-sm">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -58,11 +65,11 @@ export function PageHeader({
 type Tone = "blue" | "green" | "amber" | "red" | "slate";
 
 const tones: Record<Tone, string> = {
-  blue: "bg-brand-50 text-brand-700 ring-brand-200",
-  green: "bg-green-50 text-green-700 ring-green-200",
-  amber: "bg-amber-50 text-amber-700 ring-amber-200",
-  red: "bg-red-50 text-red-700 ring-red-200",
-  slate: "bg-slate-100 text-slate-700 ring-slate-200",
+  blue: "bg-brand-100/70 text-brand-800 ring-brand-200/60",
+  green: "bg-emerald-100/70 text-emerald-800 ring-emerald-200/60",
+  amber: "bg-amber-100/70 text-amber-800 ring-amber-200/60",
+  red: "bg-rose-100/80 text-rose-800 ring-rose-200/60",
+  slate: "bg-slate-100 text-slate-700 ring-slate-200/70",
 };
 
 const statusTones: Record<string, Tone> = {
@@ -102,7 +109,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
         tones[tone],
         className,
       )}
@@ -126,7 +133,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
       <p className="text-ink text-sm font-medium">{title}</p>
       {description && <p className="text-muted mt-1 max-w-sm text-sm">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -136,7 +143,7 @@ export function EmptyState({
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto px-2 pb-2">
       <table className={cn("w-full text-left text-sm", className)} {...props} />
     </div>
   );
@@ -146,17 +153,14 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       scope="col"
-      className={cn(
-        "border-line text-muted border-b bg-slate-50 px-4 py-2.5 text-xs font-medium tracking-wide uppercase",
-        className,
-      )}
+      className={cn("border-line text-muted border-b px-4 py-3 text-xs font-medium", className)}
       {...props}
     />
   );
 }
 
 export function Td({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("border-line text-ink border-b px-4 py-3 align-top", className)} {...props} />;
+  return <td className={cn("border-line/70 text-ink border-b px-4 py-3.5 align-top", className)} {...props} />;
 }
 
 export function DescriptionList({ items }: { items: { label: string; value: ReactNode }[] }) {
@@ -164,13 +168,21 @@ export function DescriptionList({ items }: { items: { label: string; value: Reac
     <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-muted text-xs font-medium tracking-wide uppercase">{item.label}</dt>
+          <dt className="text-muted text-xs font-medium">{item.label}</dt>
           <dd className="text-ink mt-1 text-sm whitespace-pre-line">{item.value ?? "—"}</dd>
         </div>
       ))}
     </dl>
   );
 }
+
+const statBars: Record<Tone, string> = {
+  blue: "bg-brand-300",
+  green: "bg-emerald-300",
+  amber: "bg-amber-300",
+  red: "bg-rose-300",
+  slate: "bg-slate-300",
+};
 
 export function StatCard({
   label,
@@ -184,14 +196,110 @@ export function StatCard({
   tone?: Tone;
 }) {
   return (
-    <Card className="p-4">
-      <p className="text-muted text-xs font-medium tracking-wide uppercase">{label}</p>
-      <p className={cn("mt-2 text-2xl font-semibold", tone === "red" ? "text-danger" : "text-ink")}>{value}</p>
-      {hint && <p className="text-muted mt-1 text-xs">{hint}</p>}
+    <Card className="p-5">
+      <p className="text-muted text-sm">{label}</p>
+      <p className={cn("mt-1.5 text-2xl font-semibold tracking-tight", tone === "red" ? "text-danger" : "text-ink")}>
+        {value}
+      </p>
+      {hint && <p className="text-muted mt-0.5 text-xs">{hint}</p>}
+      <span className={cn("mt-4 block h-1.5 rounded-full", statBars[tone])} aria-hidden />
     </Card>
   );
 }
 
 export function Notice({ tone = "blue", children }: { tone?: Tone; children: ReactNode }) {
-  return <div className={cn("rounded-lg px-4 py-3 text-sm ring-1 ring-inset", tones[tone])}>{children}</div>;
+  return <div className={cn("rounded-2xl px-4 py-3 text-sm ring-1 ring-inset", tones[tone])}>{children}</div>;
+}
+
+/** Round icon button/link, as used in the card corners of the design. */
+export function IconLink({ href, label, children }: { href: string; label: string; children?: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      className="text-ink ring-line grid size-9 shrink-0 place-items-center rounded-full bg-white/90 ring-1 transition-colors ring-inset hover:bg-white"
+    >
+      {children ?? <ArrowUpRight className="size-4" aria-hidden />}
+    </Link>
+  );
+}
+
+const avatarColours = [
+  "bg-brand-100 text-brand-800",
+  "bg-cyan-100 text-cyan-800",
+  "bg-indigo-100 text-indigo-800",
+  "bg-sky-100 text-sky-800",
+];
+
+/** Initials avatar with a colour picked deterministically from the name. */
+export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+  const colour = avatarColours[[...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarColours.length];
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full font-semibold",
+        colour,
+        size === "sm" && "size-8 text-xs",
+        size === "md" && "size-10 text-sm",
+        size === "lg" && "size-24 rounded-[1.75rem] text-3xl",
+      )}
+    >
+      {initials || "?"}
+    </span>
+  );
+}
+
+export type TileTone = "sky" | "cyan" | "indigo" | "rose";
+
+const tileTones: Record<TileTone, string> = {
+  sky: "bg-tile-sky",
+  cyan: "bg-tile-cyan",
+  indigo: "bg-tile-indigo",
+  rose: "bg-tile-rose",
+};
+
+/** Pastel summary tile: title, count bubble and a link into the detail. */
+export function SummaryTile({
+  title,
+  count,
+  hint,
+  href,
+  tone,
+}: {
+  title: string;
+  count: number;
+  hint: string;
+  href: string;
+  tone: TileTone;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group flex min-h-32 flex-col justify-between rounded-3xl p-4 transition-transform hover:-translate-y-0.5",
+        tileTones[tone],
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-navy-900 max-w-[9rem] text-sm leading-snug font-semibold">{title}</p>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/55 transition-colors group-hover:bg-white/90">
+          <ArrowUpRight className="text-navy-900 size-4" aria-hidden />
+        </span>
+      </div>
+      <div className="flex items-end justify-between gap-2">
+        <p className="text-navy-900/60 text-xs">{hint}</p>
+        <span className="text-navy-900 grid size-10 place-items-center rounded-full bg-white/50 text-sm font-semibold">
+          {count}
+        </span>
+      </div>
+    </Link>
+  );
 }
