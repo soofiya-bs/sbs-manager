@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Compass,
   GraduationCap,
+  Receipt,
   UserPlus,
   Wallet,
   type LucideIcon,
@@ -22,6 +23,7 @@ const icons: Record<ActivityKind, LucideIcon> = {
   orientation: Compass,
   enrollment: BookOpenCheck,
   payout: Wallet,
+  expense: Receipt,
 };
 
 const tagTones: Record<ActivityKind, "blue" | "green" | "amber" | "slate"> = {
@@ -32,6 +34,7 @@ const tagTones: Record<ActivityKind, "blue" | "green" | "amber" | "slate"> = {
   orientation: "amber",
   enrollment: "blue",
   payout: "green",
+  expense: "amber",
 };
 
 /** Recent business events across the company, newest first. Admin only (RLS). */
@@ -40,7 +43,16 @@ export async function LiveFeed({ limit = 8 }: { limit?: number }) {
   const { data: rows, error } = await supabase
     .from("audit_log")
     .select("id, table_name, action, record_id, actor_id, old_data, new_data, created_at")
-    .in("table_name", ["students", "leads", "payments", "reviews", "orientations", "enrollments", "reviewer_payouts"])
+    .in("table_name", [
+      "students",
+      "leads",
+      "payments",
+      "reviews",
+      "orientations",
+      "enrollments",
+      "reviewer_payouts",
+      "expenses",
+    ])
     .order("created_at", { ascending: false })
     .limit(limit * 5);
   if (error) throw error;

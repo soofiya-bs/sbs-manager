@@ -64,6 +64,44 @@ describe("describeAuditEvent", () => {
     ).toBe("Agentic AI");
   });
 
+  it("describes expense claims and company expenses", () => {
+    const claim = describeAuditEvent(
+      row({ table_name: "expenses", new_data: { claimant_id: "e-1", amount_paise: 45000, title: "Cab" } }),
+    );
+    expect(claim).toMatchObject({
+      kind: "expense",
+      title: "Expense claim submitted",
+      tag: "Claim",
+      href: "/expenses/rec-1",
+    });
+    expect(claim?.detail).toContain("Cab");
+
+    const company = describeAuditEvent(
+      row({ table_name: "expenses", new_data: { claimant_id: null, title: "Vercel" } }),
+    );
+    expect(company).toMatchObject({ title: "Expense recorded", tag: "Company" });
+
+    const reimbursed = describeAuditEvent(
+      row({
+        table_name: "expenses",
+        action: "UPDATE",
+        old_data: { status: "approved" },
+        new_data: { status: "reimbursed", claimant_id: "e-1" },
+      }),
+    );
+    expect(reimbursed).toMatchObject({ title: "Claim reimbursed", tag: "Reimbursed" });
+
+    const edited = describeAuditEvent(
+      row({
+        table_name: "expenses",
+        action: "UPDATE",
+        old_data: { status: "pending" },
+        new_data: { status: "pending" },
+      }),
+    );
+    expect(edited).toBeNull();
+  });
+
   it("ignores uninteresting or malformed rows", () => {
     expect(describeAuditEvent(row({ action: "UPDATE" }))).toBeNull();
     expect(describeAuditEvent(row({ table_name: "app_settings", action: "UPDATE" }))).toBeNull();

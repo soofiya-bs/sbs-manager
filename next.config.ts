@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer"],
   experimental: {
     serverActions: {
-      bodySizeLimit: "2mb",
+      bodySizeLimit: "6mb", // 5 MB receipts plus form fields
     },
   },
   turbopack: {

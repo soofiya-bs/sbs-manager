@@ -2,9 +2,12 @@
 
 import {
   Banknote,
+  ChartColumn,
   ClipboardCheck,
   GraduationCap,
   LayoutGrid,
+  Receipt,
+  ReceiptText,
   Settings,
   UserCog,
   UserPlus,
@@ -29,6 +32,9 @@ const icons: Record<NavIcon, LucideIcon> = {
   earnings: Wallet,
   users: UserCog,
   settings: Settings,
+  expenses: Receipt,
+  reports: ChartColumn,
+  claims: ReceiptText,
 };
 
 function isActive(pathname: string, href: string, all: NavItem[]) {

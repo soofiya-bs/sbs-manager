@@ -7,6 +7,9 @@ function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/** Routes that serve user-uploaded files and set their own, stricter CSP. */
+const OWN_CSP_PATHS = /^\/api\/expenses\/[^/]+\/receipt$/;
+
 function buildCsp(nonce: string) {
   const isDev = process.env.NODE_ENV === "development";
   return [
@@ -82,7 +85,7 @@ export async function proxy(request: NextRequest) {
     for (const cookie of response.cookies.getAll()) finalResponse.cookies.set(cookie);
   }
 
-  finalResponse.headers.set("Content-Security-Policy", csp);
+  if (!OWN_CSP_PATHS.test(pathname)) finalResponse.headers.set("Content-Security-Policy", csp);
   return finalResponse;
 }
 

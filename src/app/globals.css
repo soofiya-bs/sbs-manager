@@ -20,6 +20,10 @@
   --color-brand-900: #172554;
   --color-navy-900: #0b1b3f;
 
+  /* Chart series (validated for colour-blind separation and contrast on white) */
+  --color-series-income: #257de0;
+  --color-series-expense: #f47230;
+
   --color-tile-sky: #cfe3ff;
   --color-tile-cyan: #c9f0f3;
   --color-tile-indigo: #dcdcff;

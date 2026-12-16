@@ -30,6 +30,7 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     upcomingReviewCount,
     upcomingOrientationCount,
     profileRes,
+    claimsRes,
   ] = await Promise.all([
     supabase.rpc("admin_dashboard_summary"),
     supabase
@@ -81,6 +82,12 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
       .eq("status", "scheduled")
       .lte("scheduled_at", weekAhead),
     supabase.from("profiles").select("created_at").eq("id", user.id).single(),
+    supabase
+      .from("expenses")
+      .select("id, title, amount_paise, created_at, claimant:profiles!expenses_claimant_id_fkey(full_name)")
+      .eq("status", "pending")
+      .order("created_at")
+      .limit(LIMIT),
   ]);
 
   const s = parseSummary(summaryRes.data);
@@ -114,6 +121,12 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     href: `/payments/${p.id}`,
     title: `${p.students?.full_name} · ${describePayment(p)}`,
     meta: `${formatINR(p.amount_paise)} · since ${formatDate(p.created_at)}`,
+  }));
+  const claims: Task[] = (claimsRes.data ?? []).map((c) => ({
+    id: c.id,
+    href: `/expenses/${c.id}`,
+    title: `${c.claimant?.full_name ?? "Team member"} · ${c.title}`,
+    meta: `${formatINR(c.amount_paise)} · ${formatDate(c.created_at)}`,
   }));
   const leads: Task[] = (leadsRes.data ?? []).map((l) => ({
     id: l.id,
@@ -211,6 +224,16 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
             empty="No follow-ups due."
             action={
               <Link href="/leads" className="text-brand-700 text-sm font-medium hover:underline">
+                View all
+              </Link>
+            }
+          />
+          <TaskList
+            title="Expense claims to review"
+            tasks={claims}
+            empty="No claims waiting."
+            action={
+              <Link href="/expenses?view=review" className="text-brand-700 text-sm font-medium hover:underline">
                 View all
               </Link>
             }

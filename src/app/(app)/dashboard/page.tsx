@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Notice, PageHeader } from "@/components/ui/primitives";
 import { AdminDashboard } from "@/features/dashboard/admin-dashboard";
+import { EmployeeDashboard } from "@/features/dashboard/employee-dashboard";
 import { ReviewerDashboard } from "@/features/dashboard/reviewer-dashboard";
 import { StudentDashboard } from "@/features/dashboard/student-dashboard";
 import { requireUser } from "@/lib/auth/dal";
@@ -24,9 +25,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       {user.role === "admin" && <AdminDashboard user={user} />}
       {user.role === "reviewer" && <ReviewerDashboard user={user} />}
       {user.role === "student" && <StudentDashboard user={user} />}
-      {user.role === "employee" && (
-        <Notice>Your workspace (tasks, work logs and expense claims) arrives in the next release.</Notice>
-      )}
+      {user.role === "employee" && <EmployeeDashboard user={user} />}
     </>
   );
 }

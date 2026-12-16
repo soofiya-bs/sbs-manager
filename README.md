@@ -7,7 +7,7 @@ Internal operations tool for SBS — a remote-first company offering personalise
 | Phase | Area                                                                                                                                                                                                                               | Status  |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | 1     | **Mentorship core** — leads, student profiles, orientation & assessed level, custom weekly roadmaps, paid weekly reviews with scorecards, UPI payment collection, PDF receipts, reviewer earnings & payouts, role-based dashboards | ✅      |
-| 2     | Finance — company expenses, employee expense claims with receipt uploads, income vs. expense reporting                                                                                                                             | Planned |
+| 2     | **Finance** — company expenses, employee expense claims with receipt uploads and approval, income vs. expense reports with CSV export                                                                                              | ✅      |
 | 3     | People & projects — employees (freelance / part-time / full-time), work logs, leave, clients, projects, milestones, Kanban, client visits                                                                                          | Planned |
 | 4     | Student portal enhancements, email notifications, Razorpay UPI, Google Calendar                                                                                                                                                    | Planned |
 
@@ -18,6 +18,13 @@ Internal operations tool for SBS — a remote-first company offering personalise
 - Reviews are paid per session; the price is set per review. A **repeat** outcome means the week is reviewed — and paid for — again.
 - **Freshers** (never explored or worked in any tech stack) cannot join **Gen AI** unless an admin records an override with a reason. Enforced in the database.
 - External reviewers earn their hourly rate (default ₹400/hour) per completed review; the rate is snapshotted at completion.
+
+### Finance rules encoded in the system
+
+- An admin's entry is a **company expense** (already paid); an employee's entry is a **claim** for reimbursement. The database decides which from the caller's role, so neither can be forged.
+- Claims need a receipt (PDF, PNG, JPG or WebP, up to 5 MB; checked by file signature, not name) and move **pending → approved → reimbursed**, or **pending → rejected** with a reason the claimant sees.
+- Employees can edit or delete only their own pending claims; approved amounts and receipts are locked, and reimbursed claims cannot be deleted.
+- Reports count fees on the date paid, company spend and approved/reimbursed claims on the date spent, and reviewer payouts on the date paid. The default range is the Indian financial year (April–March).
 
 ## Architecture
 
@@ -45,6 +52,8 @@ supabase/
 - Per-request **CSP nonce**, HSTS, frame denial and strict referrer policy; open-redirect and `javascript:` URL protection; generic auth errors (no account enumeration).
 - The service-role key is used only for account provisioning, server-side, after an admin check.
 - All changes to business tables are written to an append-only **audit log**.
+- Receipts live in a **private** Storage bucket; each user can upload only into their own folder. Files are served through an authenticated route under a sandboxed, script-free CSP with `nosniff`, never from a public URL.
+- CSV exports neutralise spreadsheet formulas (CSV injection).
 
 ## Getting started
 

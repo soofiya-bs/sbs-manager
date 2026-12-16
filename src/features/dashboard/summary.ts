@@ -11,6 +11,9 @@ const summarySchema = z.object({
   leads_due: count,
   reviews_awaiting_scorecard: count,
   unpaid_reviewer_paise: count,
+  claims_pending: count,
+  claims_to_reimburse_paise: count,
+  spent_month_paise: count,
 });
 
 export type AdminSummary = z.infer<typeof summarySchema>;

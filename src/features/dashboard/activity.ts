@@ -12,7 +12,8 @@ export type AuditRow = {
   created_at: string;
 };
 
-export type ActivityKind = "student" | "lead" | "payment" | "review" | "orientation" | "enrollment" | "payout";
+export type ActivityKind =
+  "student" | "lead" | "payment" | "review" | "orientation" | "enrollment" | "payout" | "expense";
 
 export type Activity = {
   id: number;
@@ -178,6 +179,25 @@ export function describeAuditEvent(row: AuditRow): Activity | null {
         tag: "Payout",
         href: `/reviewers/${reviewer}`,
       };
+    }
+    case "expenses": {
+      const amount = num(next.amount_paise);
+      const detail = [amount !== null ? formatINR(amount) : null, str(next.title)].filter(Boolean).join(" · ") || null;
+      const href = `/expenses/${row.record_id}`;
+      const isClaim = str(next.claimant_id) !== null;
+      if (row.action === "INSERT") {
+        return isClaim
+          ? { ...base, kind: "expense", title: "Expense claim submitted", detail, tag: "Claim", href }
+          : { ...base, kind: "expense", title: "Expense recorded", detail, tag: "Company", href };
+      }
+      for (const [status, title] of [
+        ["approved", "Claim approved"],
+        ["rejected", "Claim rejected"],
+        ["reimbursed", "Claim reimbursed"],
+      ] as const) {
+        if (becameStatus(status)) return { ...base, kind: "expense", title, detail, tag: humanize(status), href };
+      }
+      return null;
     }
     default:
       return null;
