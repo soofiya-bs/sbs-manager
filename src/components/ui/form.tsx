@@ -70,7 +70,14 @@ export function Textarea({ className, rows = 3, ...props }: ComponentProps<"text
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(controlClasses, "h-10 pr-8", className)} {...props}>
+    <select
+      // React resets forms after a Server Action, but an uncontrolled <select> keeps
+      // its first defaultValue. Remount when the restored value changes so a failed
+      // submission shows what the user picked instead of the original default.
+      key={props.defaultValue === undefined ? undefined : String(props.defaultValue)}
+      className={cn(controlClasses, "h-10 pr-8", className)}
+      {...props}
+    >
       {children}
     </select>
   );

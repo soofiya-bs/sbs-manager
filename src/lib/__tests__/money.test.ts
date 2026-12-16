@@ -19,6 +19,10 @@ describe("rupeesToPaise", () => {
 
 describe("formatting", () => {
   it("formats paise as INR with Indian grouping", () => expect(formatINR(15000000)).toBe("₹1,50,000"));
+  it("always shows two decimals when there are paise", () => {
+    expect(formatINR(45050)).toBe("₹450.50");
+    expect(formatINR(-45005)).toBe("-₹450.05");
+  });
   it("round-trips input values", () => {
     expect(paiseToRupeesInput(150000)).toBe("1500");
     expect(paiseToRupeesInput(150050)).toBe("1500.50");

@@ -10,9 +10,17 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
+const inrPaiseFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** "₹1,50,000" for whole rupees, "₹450.50" (never "₹450.5") when there are paise. */
 export function formatINR(paise: number | null | undefined): string {
   if (paise === null || paise === undefined) return "—";
-  return inrFormatter.format(paise / 100);
+  return (paise % 100 === 0 ? inrFormatter : inrPaiseFormatter).format(paise / 100);
 }
 
 /** Parses a user-entered rupee amount ("1,500", "1500.50") into paise. */
