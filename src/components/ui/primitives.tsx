@@ -98,6 +98,21 @@ const statusTones: Record<string, Tone> = {
   dropped: "red",
   lost: "red",
   no_show: "red",
+  // projects & people
+  proposed: "slate",
+  on_hold: "amber",
+  planned: "slate",
+  todo: "slate",
+  review: "amber",
+  done: "green",
+  due: "amber",
+  received: "green",
+};
+
+const statusLabels: Record<string, string> = {
+  todo: "To do",
+  review: "In review",
+  on_hold: "On hold",
 };
 
 export function Badge({
@@ -123,7 +138,7 @@ export function Badge({
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  return <Badge tone={statusTones[status] ?? "slate"}>{humanize(status)}</Badge>;
+  return <Badge tone={statusTones[status] ?? "slate"}>{statusLabels[status] ?? humanize(status)}</Badge>;
 }
 
 export function EmptyState({
