@@ -55,3 +55,21 @@ export function todayIst(): string {
 export function startsMoreThan(iso: string, minutes: number): boolean {
   return new Date(iso).getTime() - Date.now() > minutes * 60_000;
 }
+
+/** Shifts a YYYY-MM-DD date by whole days (calendar arithmetic, no time zone). */
+export function addDaysIso(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Monday of the week containing a YYYY-MM-DD date. */
+export function startOfWeekIst(date: string): string {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDaysIso(date, -((weekday + 6) % 7));
+}
+
+/** Inclusive number of calendar days between two YYYY-MM-DD dates. */
+export function daysInclusive(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+}

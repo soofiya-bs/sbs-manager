@@ -66,7 +66,7 @@ export const checkbox = z
   .transform((v) => v === "on" || v === "true");
 
 /** Rupee amount typed by a user -> integer paise. */
-export const rupees = (opts: { min?: number; label?: string } = {}) =>
+export const rupees = (opts: { min?: number; label?: string; maxPaise?: number } = {}) =>
   z
     .string()
     .trim()
@@ -81,12 +81,27 @@ export const rupees = (opts: { min?: number; label?: string } = {}) =>
         ctx.addIssue({ code: "custom", message: `Amount must be at least ₹${opts.min ?? 0}.` });
         return z.NEVER;
       }
-      if (paise > 100_000_000) {
+      if (paise > (opts.maxPaise ?? 100_000_000)) {
         ctx.addIssue({ code: "custom", message: "Amount is too large." });
         return z.NEVER;
       }
       return paise;
     });
+
+/** Optional rupee amount -> integer paise or null. */
+export const optionalRupees = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v, ctx) => {
+    if (!v) return null;
+    const paise = rupeesToPaise(v);
+    if (paise === null || paise < 100 || paise > 100_000_000) {
+      ctx.addIssue({ code: "custom", message: "Enter an amount like 800 or 30000." });
+      return z.NEVER;
+    }
+    return paise;
+  });
 
 /** `<input type="datetime-local">` value in IST -> ISO string. */
 export const istDateTime = z
