@@ -13,7 +13,17 @@ export type AuditRow = {
 };
 
 export type ActivityKind =
-  "student" | "lead" | "payment" | "review" | "orientation" | "enrollment" | "payout" | "expense";
+  | "student"
+  | "lead"
+  | "payment"
+  | "review"
+  | "orientation"
+  | "enrollment"
+  | "payout"
+  | "expense"
+  | "project"
+  | "leave"
+  | "visit";
 
 export type Activity = {
   id: number;
@@ -198,6 +208,64 @@ export function describeAuditEvent(row: AuditRow): Activity | null {
         if (becameStatus(status)) return { ...base, kind: "expense", title, detail, tag: humanize(status), href };
       }
       return null;
+    }
+    case "projects": {
+      const href = `/projects/${row.record_id}`;
+      const name = str(next.name);
+      if (row.action === "INSERT")
+        return { ...base, kind: "project", title: "Project created", detail: name, tag: "Project", href };
+      if (becameStatus("completed"))
+        return { ...base, kind: "project", title: "Project completed", detail: name, tag: "Completed", href };
+      return null;
+    }
+    case "milestones": {
+      if (!becameStatus("completed")) return null;
+      const projectId = str(next.project_id);
+      return {
+        ...base,
+        kind: "project",
+        title: "Milestone completed",
+        detail: str(next.title),
+        tag: "Milestone",
+        href: projectId ? `/projects/${projectId}` : "/projects",
+      };
+    }
+    case "project_billing": {
+      if (!becameStatus("received")) return null;
+      const amount = num(next.amount_paise);
+      const projectId = str(next.project_id);
+      return {
+        ...base,
+        kind: "payment",
+        title: "Client payment received",
+        detail: [amount !== null ? formatINR(amount) : null, str(next.title)].filter(Boolean).join(" · ") || null,
+        tag: "Project",
+        href: projectId ? `/projects/${projectId}` : "/projects",
+      };
+    }
+    case "leave_requests": {
+      if (row.action !== "INSERT") return null;
+      const start = str(next.start_on);
+      const end = str(next.end_on);
+      return {
+        ...base,
+        kind: "leave",
+        title: "Leave requested",
+        detail: start ? (end && end !== start ? `${start} to ${end}` : start) : null,
+        tag: humanize(str(next.leave_type) ?? "leave"),
+        href: "/leave",
+      };
+    }
+    case "client_visits": {
+      if (row.action !== "INSERT") return null;
+      return {
+        ...base,
+        kind: "visit",
+        title: "Client visit recorded",
+        detail: str(next.purpose),
+        tag: "Visit",
+        href: `/visits/${row.record_id}`,
+      };
     }
     default:
       return null;

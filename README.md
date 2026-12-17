@@ -4,12 +4,12 @@ Internal operations tool for SBS — a remote-first company offering personalise
 
 ## Scope
 
-| Phase | Area                                                                                                                                                                                                                               | Status  |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1     | **Mentorship core** — leads, student profiles, orientation & assessed level, custom weekly roadmaps, paid weekly reviews with scorecards, UPI payment collection, PDF receipts, reviewer earnings & payouts, role-based dashboards | ✅      |
-| 2     | **Finance** — company expenses, employee expense claims with receipt uploads and approval, income vs. expense reports with CSV export                                                                                              | ✅      |
-| 3     | People & projects — employees (freelance / part-time / full-time), work logs, leave, clients, projects, milestones, Kanban, client visits                                                                                          | Planned |
-| 4     | Student portal enhancements, email notifications, Razorpay UPI, Google Calendar                                                                                                                                                    | Planned |
+| Phase | Area                                                                                                                                                                                                                                      | Status  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1     | **Mentorship core** — leads, student profiles, orientation & assessed level, custom weekly roadmaps, paid weekly reviews with scorecards, UPI payment collection, PDF receipts, reviewer earnings & payouts, role-based dashboards        | ✅      |
+| 2     | **Finance** — company expenses, employee expense claims with receipt uploads and approval, income vs. expense reports with CSV export                                                                                                     | ✅      |
+| 3     | **People & projects** — employees (freelance / part-time / full-time) with pay and UPI, daily work logs, leave approvals, clients, projects with milestones and client billing, Kanban task boards, client visits linked to travel claims | ✅      |
+| 4     | Student portal enhancements, email notifications, Razorpay UPI, Google Calendar                                                                                                                                                           | Planned |
 
 ### Mentorship rules encoded in the system
 
@@ -25,6 +25,16 @@ Internal operations tool for SBS — a remote-first company offering personalise
 - Claims need a receipt (PDF, PNG, JPG or WebP, up to 5 MB; checked by file signature, not name) and move **pending → approved → reimbursed**, or **pending → rejected** with a reason the claimant sees.
 - Employees can edit or delete only their own pending claims; approved amounts and receipts are locked, and reimbursed claims cannot be deleted.
 - Reports count fees on the date paid, company spend and approved/reimbursed claims on the date spent, and reviewer payouts on the date paid. The default range is the Indian financial year (April–March).
+
+### People & project rules encoded in the system
+
+- Contract value and client billing live in an **admin-only** table, so team members on a project never see money.
+- Team members see only the projects they are on, and the clients of those projects. Every project member can see and move the project's tasks; only the author or an admin deletes one.
+- Tasks are assigned only to project members; removing someone from a project unassigns their open tasks.
+- Work logs: up to 16 hours a day, no future dates, and employees can add or remove entries only within the last 7 days.
+- Leave starts **pending**; an admin approves or rejects it (a rejection needs a reason). Overlapping requests are refused. Employees can cancel pending leave or approved leave that has not started.
+- A received client payment is locked (amount and date) and counts as **project income** in the finance report on the date received.
+- Client visits are recorded by the person who went; a travel claim can be linked only to the claimant's own visit.
 
 ## Architecture
 

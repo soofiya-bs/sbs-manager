@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/form";
 import { Card, CardHeader, PageHeader, StatCard, Table, Td, Th } from "@/components/ui/primitives";
 import { BreakdownBars, MonthlyChart } from "@/features/finance/charts";
 import {
+  INCOME_SOURCE_LABELS,
   monthLabel,
   parseFinanceReport,
   RANGE_PRESETS,
@@ -20,12 +21,6 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Finance report" };
-
-const SOURCE_LABELS: Record<string, string> = {
-  orientation: "Orientation fees",
-  review: "Review fees",
-  other: "Other income",
-};
 
 export default async function ReportsPage({ searchParams }: PageProps<"/reports">) {
   await requireRole("admin");
@@ -88,7 +83,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Income" value={formatINR(report.income_paise)} hint="Fees received" tone="blue" />
+        <StatCard label="Income" value={formatINR(report.income_paise)} hint="Fees and project payments" tone="blue" />
         <StatCard
           label="Expenses"
           value={formatINR(report.expense_paise)}
@@ -131,7 +126,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               empty="No income in this period"
               items={report.income_by_source.map((s) => ({
                 key: s.key,
-                label: SOURCE_LABELS[s.key] ?? s.key,
+                label: INCOME_SOURCE_LABELS[s.key] ?? s.key,
                 paise: s.paise,
               }))}
             />

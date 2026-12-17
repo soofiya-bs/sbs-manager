@@ -12,7 +12,14 @@ export type NavIcon =
   | "settings"
   | "expenses"
   | "reports"
-  | "claims";
+  | "claims"
+  | "projects"
+  | "clients"
+  | "visits"
+  | "employees"
+  | "worklogs"
+  | "leave"
+  | "tasks";
 
 export type NavItem = { href: string; label: string; icon: NavIcon };
 export type NavGroup = { label?: string; items: NavItem[] };
@@ -29,6 +36,22 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
             { href: "/students", label: "Students", icon: "students" },
             { href: "/reviews", label: "Reviews", icon: "reviews" },
             { href: "/reviewers", label: "Reviewers", icon: "reviewers" },
+          ],
+        },
+        {
+          label: "Projects",
+          items: [
+            { href: "/projects", label: "Projects", icon: "projects" },
+            { href: "/clients", label: "Clients", icon: "clients" },
+            { href: "/visits", label: "Client visits", icon: "visits" },
+          ],
+        },
+        {
+          label: "People",
+          items: [
+            { href: "/employees", label: "Employees", icon: "employees" },
+            { href: "/work-logs", label: "Work logs", icon: "worklogs" },
+            { href: "/leave", label: "Leave", icon: "leave" },
           ],
         },
         {
@@ -62,7 +85,17 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
         {
           items: [
             { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-            { href: "/claims", label: "My claims", icon: "claims" },
+            { href: "/tasks", label: "My tasks", icon: "tasks" },
+            { href: "/projects", label: "Projects", icon: "projects" },
+          ],
+        },
+        {
+          label: "My work",
+          items: [
+            { href: "/work-logs", label: "Work log", icon: "worklogs" },
+            { href: "/leave", label: "Leave", icon: "leave" },
+            { href: "/visits", label: "Client visits", icon: "visits" },
+            { href: "/claims", label: "Expense claims", icon: "claims" },
           ],
         },
       ];

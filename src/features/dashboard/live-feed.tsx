@@ -2,8 +2,11 @@ import {
   Banknote,
   BookOpenCheck,
   ClipboardCheck,
+  CalendarOff,
   Compass,
+  FolderKanban,
   GraduationCap,
+  MapPin,
   Receipt,
   UserPlus,
   Wallet,
@@ -24,6 +27,9 @@ const icons: Record<ActivityKind, LucideIcon> = {
   enrollment: BookOpenCheck,
   payout: Wallet,
   expense: Receipt,
+  project: FolderKanban,
+  leave: CalendarOff,
+  visit: MapPin,
 };
 
 const tagTones: Record<ActivityKind, "blue" | "green" | "amber" | "slate"> = {
@@ -35,6 +41,9 @@ const tagTones: Record<ActivityKind, "blue" | "green" | "amber" | "slate"> = {
   enrollment: "blue",
   payout: "green",
   expense: "amber",
+  project: "blue",
+  leave: "amber",
+  visit: "slate",
 };
 
 /** Recent business events across the company, newest first. Admin only (RLS). */
@@ -52,6 +61,11 @@ export async function LiveFeed({ limit = 8 }: { limit?: number }) {
       "enrollments",
       "reviewer_payouts",
       "expenses",
+      "projects",
+      "milestones",
+      "project_billing",
+      "leave_requests",
+      "client_visits",
     ])
     .order("created_at", { ascending: false })
     .limit(limit * 5);

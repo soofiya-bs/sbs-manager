@@ -102,6 +102,40 @@ describe("describeAuditEvent", () => {
     expect(edited).toBeNull();
   });
 
+  it("describes project, leave and visit events", () => {
+    expect(describeAuditEvent(row({ table_name: "projects", new_data: { name: "Store agent" } }))).toMatchObject({
+      kind: "project",
+      title: "Project created",
+      detail: "Store agent",
+      href: "/projects/rec-1",
+    });
+    expect(
+      describeAuditEvent(
+        row({
+          table_name: "project_billing",
+          action: "UPDATE",
+          old_data: { status: "due" },
+          new_data: { status: "received", amount_paise: 5000000, title: "Advance", project_id: "p-1" },
+        }),
+      ),
+    ).toMatchObject({ kind: "payment", title: "Client payment received", href: "/projects/p-1" });
+    expect(
+      describeAuditEvent(
+        row({ table_name: "leave_requests", new_data: { start_on: "2026-12-20", leave_type: "sick" } }),
+      ),
+    ).toMatchObject({ kind: "leave", tag: "Sick", detail: "2026-12-20" });
+    expect(
+      describeAuditEvent(
+        row({
+          table_name: "milestones",
+          action: "UPDATE",
+          old_data: { status: "planned" },
+          new_data: { status: "planned" },
+        }),
+      ),
+    ).toBeNull();
+  });
+
   it("ignores uninteresting or malformed rows", () => {
     expect(describeAuditEvent(row({ action: "UPDATE" }))).toBeNull();
     expect(describeAuditEvent(row({ table_name: "app_settings", action: "UPDATE" }))).toBeNull();

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { csvCell } from "@/features/finance/csv";
-import { monthLabel, parseFinanceReport, resolveRange } from "@/features/finance/report";
+import { INCOME_SOURCE_LABELS, monthLabel, parseFinanceReport, resolveRange } from "@/features/finance/report";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { todayIst } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     ...report.expenses_by_category.map((c) => [c.name, rupees(c.paise)]),
     [],
     ["Income source", "Amount (INR)"],
-    ...report.income_by_source.map((s) => [s.key, rupees(s.paise)]),
+    ...report.income_by_source.map((s) => [INCOME_SOURCE_LABELS[s.key] ?? s.key, rupees(s.paise)]),
   ];
   const csv = rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 

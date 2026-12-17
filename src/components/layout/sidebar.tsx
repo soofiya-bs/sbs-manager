@@ -2,8 +2,15 @@
 
 import {
   Banknote,
+  Building2,
+  CalendarOff,
   ChartColumn,
   ClipboardCheck,
+  Clock,
+  FolderKanban,
+  IdCard,
+  ListTodo,
+  MapPin,
   GraduationCap,
   LayoutGrid,
   Receipt,
@@ -35,6 +42,13 @@ const icons: Record<NavIcon, LucideIcon> = {
   expenses: Receipt,
   reports: ChartColumn,
   claims: ReceiptText,
+  projects: FolderKanban,
+  clients: Building2,
+  visits: MapPin,
+  employees: IdCard,
+  worklogs: Clock,
+  leave: CalendarOff,
+  tasks: ListTodo,
 };
 
 function isActive(pathname: string, href: string, all: NavItem[]) {

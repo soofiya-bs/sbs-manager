@@ -19,6 +19,13 @@ export function parseFinanceReport(raw: unknown): FinanceReport {
   return reportSchema.parse(raw);
 }
 
+export const INCOME_SOURCE_LABELS: Record<string, string> = {
+  orientation: "Orientation fees",
+  review: "Review fees",
+  projects: "Project payments",
+  other: "Other income",
+};
+
 export const RANGE_PRESETS = {
   month: "This month",
   last3: "Last 3 months",

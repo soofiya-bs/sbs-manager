@@ -31,6 +31,8 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     upcomingOrientationCount,
     profileRes,
     claimsRes,
+    leaveRes,
+    billingRes,
   ] = await Promise.all([
     supabase.rpc("admin_dashboard_summary"),
     supabase
@@ -88,6 +90,18 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
       .eq("status", "pending")
       .order("created_at")
       .limit(LIMIT),
+    supabase
+      .from("leave_requests")
+      .select("id, start_on, end_on, leave_type, profiles!leave_requests_employee_id_fkey(full_name)")
+      .eq("status", "pending")
+      .order("start_on")
+      .limit(LIMIT),
+    supabase
+      .from("project_billing")
+      .select("id, title, amount_paise, due_on, project_id, projects(name)")
+      .eq("status", "due")
+      .order("due_on", { nullsFirst: false })
+      .limit(LIMIT),
   ]);
 
   const s = parseSummary(summaryRes.data);
@@ -128,6 +142,20 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     title: `${c.claimant?.full_name ?? "Team member"} · ${c.title}`,
     meta: `${formatINR(c.amount_paise)} · ${formatDate(c.created_at)}`,
   }));
+  const leave: Task[] = (leaveRes.data ?? []).map((l) => ({
+    id: l.id,
+    href: "/leave",
+    title: `${l.profiles?.full_name ?? "Employee"} · ${l.leave_type} leave`,
+    meta: `${formatDate(l.start_on)}${l.end_on !== l.start_on ? ` – ${formatDate(l.end_on)}` : ""}`,
+    urgent: l.start_on <= today,
+  }));
+  const billing: Task[] = (billingRes.data ?? []).map((b) => ({
+    id: b.id,
+    href: `/projects/${b.project_id}`,
+    title: `${b.projects?.name ?? "Project"} · ${b.title}`,
+    meta: `${formatINR(b.amount_paise)}${b.due_on ? ` · due ${formatDate(b.due_on)}` : ""}`,
+    urgent: Boolean(b.due_on && b.due_on < today),
+  }));
   const leads: Task[] = (leadsRes.data ?? []).map((l) => ({
     id: l.id,
     href: `/leads/${l.id}`,
@@ -147,7 +175,12 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
       hint: `${s.open_leads} open leads`,
       bar: "bg-brand-300",
     },
-    { label: "Collected this month", value: formatINR(s.collected_month_paise), hint: "Paid fees", bar: "bg-cyan-300" },
+    {
+      label: "Collected this month",
+      value: formatINR(s.collected_month_paise + s.project_income_month_paise),
+      hint: `Fees + projects · ${s.active_projects} active project${s.active_projects === 1 ? "" : "s"}`,
+      bar: "bg-cyan-300",
+    },
     {
       label: "Pending collection",
       value: formatINR(s.pending_payments_paise),
@@ -225,6 +258,26 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
             action={
               <Link href="/leads" className="text-brand-700 text-sm font-medium hover:underline">
                 View all
+              </Link>
+            }
+          />
+          <TaskList
+            title="Leave to review"
+            tasks={leave}
+            empty="No leave requests waiting."
+            action={
+              <Link href="/leave" className="text-brand-700 text-sm font-medium hover:underline">
+                View all
+              </Link>
+            }
+          />
+          <TaskList
+            title="Project payments due"
+            tasks={billing}
+            empty="No client payments due."
+            action={
+              <Link href="/projects" className="text-brand-700 text-sm font-medium hover:underline">
+                Projects
               </Link>
             }
           />

@@ -14,6 +14,11 @@ const summarySchema = z.object({
   claims_pending: count,
   claims_to_reimburse_paise: count,
   spent_month_paise: count,
+  active_projects: count,
+  leave_pending: count,
+  tasks_overdue: count,
+  billing_due_paise: count,
+  project_income_month_paise: count,
 });
 
 export type AdminSummary = z.infer<typeof summarySchema>;
