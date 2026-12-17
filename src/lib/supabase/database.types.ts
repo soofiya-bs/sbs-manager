@@ -51,6 +51,72 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"client_visits": {
+                  Row: {
+                    "client_id": string,"created_at": string,"employee_id": string,"id": string,"location": string,"outcome": string | null,"project_id": string | null,"purpose": string,"updated_at": string,"visited_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"created_at"?: string,"employee_id"?: string,"id"?: string,"location": string,"outcome"?: string | null,"project_id"?: string | null,"purpose": string,"updated_at"?: string,"visited_on": string
+                  }
+                  Update: {
+                    "client_id"?: string,"created_at"?: string,"employee_id"?: string,"id"?: string,"location"?: string,"outcome"?: string | null,"project_id"?: string | null,"purpose"?: string,"updated_at"?: string,"visited_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_visits_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_visits_employee_id_fkey"
+      columns: ["employee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_visits_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clients": {
+                  Row: {
+                    "city": string | null,"company": string | null,"created_at": string,"email": string | null,"id": string,"name": string,"notes": string | null,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"employees": {
+                  Row: {
+                    "created_at": string,"designation": string | null,"employment_type": Database["public"]['Enums']["employment_type"],"joined_on": string | null,"location": string | null,"notes": string | null,"pay_rate_paise": number | null,"pay_type": Database["public"]['Enums']["pay_type"] | null,"profile_id": string,"skills": (string)[],"updated_at": string,"upi_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"designation"?: string | null,"employment_type"?: Database["public"]['Enums']["employment_type"],"joined_on"?: string | null,"location"?: string | null,"notes"?: string | null,"pay_rate_paise"?: number | null,"pay_type"?: Database["public"]['Enums']["pay_type"] | null,"profile_id": string,"skills"?: (string)[],"updated_at"?: string,"upi_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"designation"?: string | null,"employment_type"?: Database["public"]['Enums']["employment_type"],"joined_on"?: string | null,"location"?: string | null,"notes"?: string | null,"pay_rate_paise"?: number | null,"pay_type"?: Database["public"]['Enums']["pay_type"] | null,"profile_id"?: string,"skills"?: (string)[],"updated_at"?: string,"upi_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employees_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"enrollments": {
                   Row: {
                     "created_at": string,"created_by": string | null,"current_week": number,"ended_on": string | null,"fresher_override": boolean,"id": string,"override_reason": string | null,"started_on": string,"status": Database["public"]['Enums']["enrollment_status"],"student_id": string,"track_id": string,"updated_at": string
@@ -99,14 +165,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount_paise": number,"category_id": string,"claimant_id": string | null,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"receipt_path": string | null,"reimbursed_on": string | null,"reimbursement_ref": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at": string,"vendor": string | null
+                    "amount_paise": number,"category_id": string,"claimant_id": string | null,"client_visit_id": string | null,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"receipt_path": string | null,"reimbursed_on": string | null,"reimbursement_ref": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at": string,"vendor": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"category_id": string,"claimant_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at"?: string,"vendor"?: string | null
+                    "amount_paise": number,"category_id": string,"claimant_id"?: string | null,"client_visit_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on": string,"status": Database["public"]['Enums']["expense_status"],"title": string,"updated_at"?: string,"vendor"?: string | null
                   }
                   Update: {
-                    "amount_paise"?: number,"category_id"?: string,"claimant_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on"?: string,"status"?: Database["public"]['Enums']["expense_status"],"title"?: string,"updated_at"?: string,"vendor"?: string | null
+                    "amount_paise"?: number,"category_id"?: string,"claimant_id"?: string | null,"client_visit_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"receipt_path"?: string | null,"reimbursed_on"?: string | null,"reimbursement_ref"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"spent_on"?: string,"status"?: Database["public"]['Enums']["expense_status"],"title"?: string,"updated_at"?: string,"vendor"?: string | null
                   }
                   Relationships: [
                     {
@@ -120,6 +186,12 @@ isOneToOne: false
       columns: ["claimant_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_client_visit_id_fkey"
+      columns: ["client_visit_id"]
+isOneToOne: false
+      referencedRelation: "client_visits"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expenses_created_by_fkey"
@@ -158,6 +230,52 @@ isOneToOne: false
       columns: ["interested_track"]
 isOneToOne: false
       referencedRelation: "tracks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leave_requests": {
+                  Row: {
+                    "created_at": string,"employee_id": string,"end_on": string,"id": string,"leave_type": Database["public"]['Enums']["leave_type"],"reason": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"start_on": string,"status": Database["public"]['Enums']["leave_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employee_id"?: string,"end_on": string,"id"?: string,"leave_type": Database["public"]['Enums']["leave_type"],"reason"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_on": string,"status"?: Database["public"]['Enums']["leave_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"employee_id"?: string,"end_on"?: string,"id"?: string,"leave_type"?: Database["public"]['Enums']["leave_type"],"reason"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"start_on"?: string,"status"?: Database["public"]['Enums']["leave_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leave_requests_employee_id_fkey"
+      columns: ["employee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"milestones": {
+                  Row: {
+                    "completed_on": string | null,"created_at": string,"description": string | null,"due_on": string | null,"id": string,"project_id": string,"sort_order": number,"status": Database["public"]['Enums']["milestone_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_on"?: string | null,"created_at"?: string,"description"?: string | null,"due_on"?: string | null,"id"?: string,"project_id": string,"sort_order"?: number,"status"?: Database["public"]['Enums']["milestone_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "completed_on"?: string | null,"created_at"?: string,"description"?: string | null,"due_on"?: string | null,"id"?: string,"project_id"?: string,"sort_order"?: number,"status"?: Database["public"]['Enums']["milestone_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "milestones_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["id"]
     }
                   ]
@@ -244,6 +362,84 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"project_billing": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"due_on": string | null,"id": string,"milestone_id": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"project_id": string,"received_on": string | null,"reference": string | null,"status": Database["public"]['Enums']["billing_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"due_on"?: string | null,"id"?: string,"milestone_id"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"project_id": string,"received_on"?: string | null,"reference"?: string | null,"status"?: Database["public"]['Enums']["billing_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"due_on"?: string | null,"id"?: string,"milestone_id"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"project_id"?: string,"received_on"?: string | null,"reference"?: string | null,"status"?: Database["public"]['Enums']["billing_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_billing_milestone_id_fkey"
+      columns: ["milestone_id"]
+isOneToOne: false
+      referencedRelation: "milestones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_billing_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"project_members": {
+                  Row: {
+                    "added_at": string,"employee_id": string,"project_id": string,"role": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"employee_id": string,"project_id": string,"role"?: string | null
+                  }
+                  Update: {
+                    "added_at"?: string,"employee_id"?: string,"project_id"?: string,"role"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_members_employee_id_fkey"
+      columns: ["employee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_members_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"projects": {
+                  Row: {
+                    "client_id": string | null,"completed_on": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_on": string | null,"id": string,"name": string,"service": Database["public"]['Enums']["project_service"],"start_on": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id"?: string | null,"completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_on"?: string | null,"id"?: string,"name": string,"service": Database["public"]['Enums']["project_service"],"start_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "client_id"?: string | null,"completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_on"?: string | null,"id"?: string,"name"?: string,"service"?: Database["public"]['Enums']["project_service"],"start_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"review_scorecards": {
                   Row: {
@@ -439,6 +635,44 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"tasks": {
+                  Row: {
+                    "assignee_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_on": string | null,"id": string,"milestone_id": string | null,"position": number,"priority": Database["public"]['Enums']["task_priority"],"project_id": string,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_on"?: string | null,"id"?: string,"milestone_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id": string,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignee_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_on"?: string | null,"id"?: string,"milestone_id"?: string | null,"position"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"project_id"?: string,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_assignee_id_fkey"
+      columns: ["assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_milestone_id_fkey"
+      columns: ["milestone_id"]
+isOneToOne: false
+      referencedRelation: "milestones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tracks": {
                   Row: {
                     "allows_freshers": boolean,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"sort_order": number
@@ -453,6 +687,32 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"work_logs": {
+                  Row: {
+                    "created_at": string,"employee_id": string,"id": string,"minutes": number,"project_id": string | null,"summary": string,"updated_at": string,"work_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employee_id"?: string,"id"?: string,"minutes": number,"project_id"?: string | null,"summary": string,"updated_at"?: string,"work_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"employee_id"?: string,"id"?: string,"minutes"?: number,"project_id"?: string | null,"summary"?: string,"updated_at"?: string,"work_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "work_logs_employee_id_fkey"
+      columns: ["employee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "work_logs_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -464,6 +724,9 @@ isOneToOne: true
                            },
 "admin_update_profile":
 { Args: { "p_is_active": boolean,"p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
+"can_see_client":
+{ Args: { "p_client_id": string }; Returns: boolean
                            },
 "complete_orientation":
 { Args: { "p_level": Database["public"]['Enums']["skill_level"],"p_notes": string,"p_orientation_id": string }; Returns: undefined
@@ -483,6 +746,12 @@ isOneToOne: true
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_project_member":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
+"ist_today":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "record_reviewer_payout":
 { Args: { "p_earning_ids": (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_notes": string,"p_paid_on": string,"p_reference": string,"p_reviewer_id": string }; Returns: string
                            },
@@ -497,6 +766,9 @@ isOneToOne: true
 "reviewer_can_access_student":
 { Args: { "p_student_id": string }; Returns: boolean
                            },
+"shares_project_with":
+{ Args: { "p_profile_id": string }; Returns: boolean
+                           },
 "student_owns_enrollment":
 { Args: { "p_enrollment_id": string }; Returns: boolean
                            },
@@ -505,7 +777,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "app_role": "admin"|"reviewer"|"employee"|"student","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","module_status": "not_started"|"in_progress"|"completed"|"repeat","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","review_outcome": "pass"|"repeat","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped"
+            "app_role": "admin"|"reviewer"|"employee"|"student","billing_status": "due"|"received"|"cancelled","employment_type": "freelancer"|"part_time"|"full_time","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","leave_status": "pending"|"approved"|"rejected"|"cancelled","leave_type": "casual"|"sick"|"unpaid"|"other","milestone_status": "planned"|"in_progress"|"completed","module_status": "not_started"|"in_progress"|"completed"|"repeat","pay_type": "hourly"|"monthly"|"per_project","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","project_service": "web_development"|"software_development"|"ai_application"|"custom_agent"|"other","project_status": "proposed"|"active"|"on_hold"|"completed"|"cancelled","review_outcome": "pass"|"repeat","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"review"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -625,7 +897,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["admin", "reviewer", "employee", "student"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"review_outcome": ["pass", "repeat"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"]
+            "app_role": ["admin", "reviewer", "employee", "student"],"billing_status": ["due", "received", "cancelled"],"employment_type": ["freelancer", "part_time", "full_time"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"leave_type": ["casual", "sick", "unpaid", "other"],"milestone_status": ["planned", "in_progress", "completed"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"pay_type": ["hourly", "monthly", "per_project"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"project_service": ["web_development", "software_development", "ai_application", "custom_agent", "other"],"project_status": ["proposed", "active", "on_hold", "completed", "cancelled"],"review_outcome": ["pass", "repeat"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["todo", "in_progress", "review", "done"]
           }
         }
 } as const

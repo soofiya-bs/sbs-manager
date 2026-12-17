@@ -181,8 +181,10 @@ select is(((public.finance_report(current_date - 30, current_date)) ->> 'expense
   'the report counts company spend and approved claims only');
 select is(((public.finance_report(current_date - 30, current_date)) ->> 'income_paise')::bigint,
   (select coalesce(sum(amount_paise), 0)::bigint from public.payments
-   where status = 'paid' and (paid_at at time zone 'Asia/Kolkata')::date between current_date - 30 and current_date),
-  'the report''s income matches paid fees in the range');
+   where status = 'paid' and (paid_at at time zone 'Asia/Kolkata')::date between current_date - 30 and current_date)
+  + (select coalesce(sum(amount_paise), 0)::bigint from public.project_billing
+     where status = 'received' and received_on between current_date - 30 and current_date),
+  'the report''s income matches paid fees and project payments in the range');
 select throws_like($$ select public.finance_report(current_date, current_date - 1) $$,
   'Choose a valid date range%', 'the report rejects an inverted range');
 
