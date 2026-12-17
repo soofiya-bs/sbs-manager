@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { todayIst } from "@/lib/dates";
 import { Constants } from "@/lib/supabase/database.types";
-import { isoDate, optionalText, requiredText, rupees } from "@/lib/validation";
+import { isoDate, optionalText, requiredText, rupees, uuid } from "@/lib/validation";
 
 export const EXPENSE_STATUSES = Constants.public.Enums.expense_status;
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
@@ -18,6 +18,11 @@ export const expenseSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
   notes: optionalText(2000),
+  client_visit_id: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(uuid.nullable()),
 });
 
 export const reviewSchema = z

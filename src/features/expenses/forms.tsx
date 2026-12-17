@@ -20,6 +20,7 @@ export function ExpenseForm({
   today,
   receiptRequired,
   submitLabel,
+  defaults,
 }: {
   action: Action;
   categories: Category[];
@@ -27,6 +28,8 @@ export function ExpenseForm({
   today: string;
   receiptRequired: boolean;
   submitLabel: string;
+  /** Prefill for a new expense, e.g. travel for a client visit. */
+  defaults?: { title: string; category_id: string; spent_on: string; client_visit_id: string; visitLabel: string };
 }) {
   const [state, formAction] = useActionState(action, initialActionState);
   const hasReceipt = Boolean(expense?.receipt_path);
@@ -35,12 +38,22 @@ export function ExpenseForm({
 
   return (
     <form action={formAction} className="space-y-5">
+      {(defaults?.client_visit_id ?? expense?.client_visit_id) && (
+        <input
+          type="hidden"
+          name="client_visit_id"
+          value={defaults?.client_visit_id ?? expense?.client_visit_id ?? ""}
+        />
+      )}
+      {defaults && (
+        <p className="bg-brand-50 text-brand-800 rounded-2xl px-4 py-2 text-sm">Linked to {defaults.visitLabel}</p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="What was it for?" name="title" state={state} required className="sm:col-span-2">
           {(p) => (
             <Input
               {...p}
-              defaultValue={p.defaultValue ?? expense?.title ?? ""}
+              defaultValue={p.defaultValue ?? expense?.title ?? defaults?.title ?? ""}
               placeholder="e.g. Cab to client office"
               required
               maxLength={120}
@@ -49,7 +62,11 @@ export function ExpenseForm({
         </Field>
         <Field label="Category" name="category_id" state={state} required>
           {(p) => (
-            <Select {...p} defaultValue={p.defaultValue ?? expense?.category_id ?? ""} required>
+            <Select
+              {...p}
+              defaultValue={p.defaultValue ?? expense?.category_id ?? defaults?.category_id ?? ""}
+              required
+            >
               <option value="" disabled>
                 Select…
               </option>
@@ -78,7 +95,7 @@ export function ExpenseForm({
               {...p}
               type="date"
               max={today}
-              defaultValue={p.defaultValue ?? expense?.spent_on ?? today}
+              defaultValue={p.defaultValue ?? expense?.spent_on ?? defaults?.spent_on ?? today}
               required
             />
           )}
