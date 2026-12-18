@@ -527,14 +527,14 @@ isOneToOne: false
                   ]
                 },"reviewers": {
                   Row: {
-                    "created_at": string,"expertise": (string)[],"hourly_rate_paise": number,"is_active": boolean,"is_external": boolean,"profile_id": string,"updated_at": string
+                    "companies": string | null,"created_at": string,"experience_years": number | null,"expertise": (string)[],"hourly_rate_paise": number,"is_active": boolean,"is_external": boolean,"profile_id": string,"projects": string | null,"qualification": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"expertise"?: (string)[],"hourly_rate_paise": number,"is_active"?: boolean,"is_external"?: boolean,"profile_id": string,"updated_at"?: string
+                    "companies"?: string | null,"created_at"?: string,"experience_years"?: number | null,"expertise"?: (string)[],"hourly_rate_paise": number,"is_active"?: boolean,"is_external"?: boolean,"profile_id": string,"projects"?: string | null,"qualification"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"expertise"?: (string)[],"hourly_rate_paise"?: number,"is_active"?: boolean,"is_external"?: boolean,"profile_id"?: string,"updated_at"?: string
+                    "companies"?: string | null,"created_at"?: string,"experience_years"?: number | null,"expertise"?: (string)[],"hourly_rate_paise"?: number,"is_active"?: boolean,"is_external"?: boolean,"profile_id"?: string,"projects"?: string | null,"qualification"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

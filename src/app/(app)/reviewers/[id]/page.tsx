@@ -2,7 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Card, CardBody, CardHeader, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  DescriptionList,
+  EmptyState,
+  Notice,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+} from "@/components/ui/primitives";
 import { recordPayout, updateReviewer } from "@/features/reviewers/actions";
 import { getReviewerLedger } from "@/features/reviewers/earnings";
 import { PayoutForm, ReviewerSettingsForm } from "@/features/reviewers/forms";
@@ -15,15 +26,16 @@ import { uuid } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Reviewer" };
 
-export default async function ReviewerPage({ params }: PageProps<"/reviewers/[id]">) {
+export default async function ReviewerPage({ params, searchParams }: PageProps<"/reviewers/[id]">) {
   await requireRole("admin");
   const { id } = await params;
+  const { added } = await searchParams;
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
   const { data: reviewer } = await supabase
     .from("reviewers")
-    .select("*, profiles(full_name, email)")
+    .select("*, profiles(full_name, email, phone)")
     .eq("profile_id", id)
     .maybeSingle();
   if (!reviewer) notFound();
@@ -39,8 +51,15 @@ export default async function ReviewerPage({ params }: PageProps<"/reviewers/[id
           </Link>
         }
         title={reviewer.profiles?.full_name ?? "Reviewer"}
-        description={reviewer.profiles?.email}
+        description={[reviewer.profiles?.email, reviewer.profiles?.phone].filter(Boolean).join(" · ")}
       />
+      {added === "1" && (
+        <div className="mb-6">
+          <Notice tone="green">
+            Reviewer added. An invitation to sign in was emailed to {reviewer.profiles?.email}.
+          </Notice>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
@@ -86,12 +105,40 @@ export default async function ReviewerPage({ params }: PageProps<"/reviewers/[id
             )}
           </Card>
         </div>
-        <Card>
-          <CardHeader title="Settings" />
-          <CardBody>
-            <ReviewerSettingsForm action={updateReviewer.bind(null, id)} reviewer={reviewer} />
-          </CardBody>
-        </Card>
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Background" />
+            <CardBody>
+              <DescriptionList
+                items={[
+                  { label: "Qualification", value: reviewer.qualification },
+                  {
+                    label: "Experience",
+                    value:
+                      reviewer.experience_years != null
+                        ? `${reviewer.experience_years} year${reviewer.experience_years === 1 ? "" : "s"}`
+                        : null,
+                  },
+                  {
+                    label: "Companies",
+                    value: reviewer.companies && <span className="whitespace-pre-line">{reviewer.companies}</span>,
+                  },
+                  {
+                    label: "Projects",
+                    value: reviewer.projects && <span className="whitespace-pre-line">{reviewer.projects}</span>,
+                  },
+                  { label: "Expertise", value: reviewer.expertise.join(", ") || null },
+                ]}
+              />
+            </CardBody>
+          </Card>
+          <Card>
+            <CardHeader title="Edit" />
+            <CardBody>
+              <ReviewerSettingsForm action={updateReviewer.bind(null, id)} reviewer={reviewer} />
+            </CardBody>
+          </Card>
+        </div>
       </div>
     </>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/ui/action-button";
+import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { addSelfAsReviewer } from "@/features/reviewers/actions";
 import { requireRole } from "@/lib/auth/dal";
@@ -28,18 +29,21 @@ export default async function ReviewersPage() {
         title="Reviewers"
         description="External reviewers earn their hourly rate for every completed review."
         actions={
-          !isSelfReviewer && (
-            <ActionButton action={addSelfAsReviewer} variant="secondary">
-              Add me as a reviewer
-            </ActionButton>
-          )
+          <>
+            {!isSelfReviewer && (
+              <ActionButton action={addSelfAsReviewer} variant="secondary">
+                Add me as a reviewer
+              </ActionButton>
+            )}
+            <LinkButton href="/reviewers/new">Add reviewer</LinkButton>
+          </>
         }
       />
       <Card>
         {reviewers.length === 0 ? (
           <EmptyState
             title="No reviewers yet"
-            description="Give someone the Reviewer role in Settings → Users, or add yourself to take reviews."
+            description="Add an outside reviewer with their background, or add yourself to take reviews."
           />
         ) : (
           <Table>
@@ -61,7 +65,13 @@ export default async function ReviewersPage() {
                       <Link href={`/reviewers/${r.profile_id}`} className="text-brand-700 font-medium hover:underline">
                         {r.profiles?.full_name}
                       </Link>
-                      <p className="text-muted text-xs">{r.expertise.join(", ") || r.profiles?.email}</p>
+                      <p className="text-muted text-xs">
+                        {[r.qualification, r.experience_years != null ? `${r.experience_years} yrs` : null]
+                          .filter(Boolean)
+                          .join(" · ") ||
+                          r.expertise.join(", ") ||
+                          r.profiles?.email}
+                      </p>
                     </Td>
                     <Td>
                       <div className="flex gap-1">

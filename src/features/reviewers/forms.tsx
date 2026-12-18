@@ -2,23 +2,133 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import { Checkbox, Field, FormMessage, Input, Select, SubmitButton } from "@/components/ui/form";
+import { Checkbox, Field, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Table, Td, Th } from "@/components/ui/primitives";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { formatINR, paiseToRupeesInput } from "@/lib/money";
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
+type Background = {
+  qualification: string | null;
+  experience_years: number | null;
+  companies: string | null;
+  projects: string | null;
+  expertise: string[];
+};
+
+/** Qualification and experience fields, shared by the add and edit forms. */
+function BackgroundFields({
+  state,
+  reviewer,
+  qualificationRequired = true,
+}: {
+  state: ActionState;
+  reviewer?: Background;
+  qualificationRequired?: boolean;
+}) {
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+        <Field label="Qualification" name="qualification" state={state} required={qualificationRequired}>
+          {(p) => (
+            <Input
+              {...p}
+              defaultValue={p.defaultValue ?? reviewer?.qualification ?? ""}
+              placeholder="e.g. M.Tech, Computer Science"
+              maxLength={200}
+              required={qualificationRequired}
+            />
+          )}
+        </Field>
+        <Field label="Experience (years)" name="experience_years" state={state}>
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              min={0}
+              max={60}
+              step={1}
+              inputMode="numeric"
+              defaultValue={p.defaultValue ?? reviewer?.experience_years?.toString() ?? ""}
+            />
+          )}
+        </Field>
+      </div>
+      <Field label="Companies" name="companies" state={state} hint="One per line, with their role">
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={3}
+            maxLength={2000}
+            defaultValue={p.defaultValue ?? reviewer?.companies ?? ""}
+            placeholder={"Infosys — Senior ML engineer\nFreelance — AI consultant"}
+          />
+        )}
+      </Field>
+      <Field label="Projects" name="projects" state={state} hint="Notable projects, one per line">
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={4}
+            maxLength={4000}
+            defaultValue={p.defaultValue ?? reviewer?.projects ?? ""}
+            placeholder={"Customer-support agent for an e-commerce brand\nRAG search over legal documents"}
+          />
+        )}
+      </Field>
+      <Field label="Expertise" name="expertise" state={state} hint="Comma separated, e.g. LangGraph, RAG, MLOps">
+        {(p) => <Input {...p} defaultValue={p.defaultValue ?? reviewer?.expertise.join(", ") ?? ""} />}
+      </Field>
+    </>
+  );
+}
+
+export function NewReviewerForm({ action, defaultRatePaise }: { action: Action; defaultRatePaise: number }) {
+  const [state, formAction] = useActionState(action, initialActionState);
+  return (
+    <form action={formAction} className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Full name" name="full_name" state={state} required>
+          {(p) => <Input {...p} defaultValue={p.defaultValue ?? ""} autoComplete="off" maxLength={120} required />}
+        </Field>
+        <Field label="Email" name="email" state={state} required hint="They get a sign-in invitation here">
+          {(p) => <Input {...p} type="email" defaultValue={p.defaultValue ?? ""} autoComplete="off" required />}
+        </Field>
+        <Field label="Phone" name="phone" state={state} required>
+          {(p) => (
+            <Input {...p} type="tel" defaultValue={p.defaultValue ?? ""} placeholder="+91 98765 43210" required />
+          )}
+        </Field>
+        <Field label="Hourly rate (₹)" name="hourly_rate_paise" state={state} required>
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="decimal"
+              defaultValue={p.defaultValue ?? paiseToRupeesInput(defaultRatePaise)}
+              required
+            />
+          )}
+        </Field>
+      </div>
+      <BackgroundFields state={state} />
+      <FormMessage state={state} />
+      <SubmitButton>Add reviewer</SubmitButton>
+    </form>
+  );
+}
+
 export function ReviewerSettingsForm({
   action,
   reviewer,
 }: {
   action: Action;
-  reviewer: { is_external: boolean; hourly_rate_paise: number; expertise: string[]; is_active: boolean };
+  reviewer: Background & { is_external: boolean; hourly_rate_paise: number; is_active: boolean };
 }) {
   const [state, formAction] = useActionState(action, initialActionState);
   return (
     <form action={formAction} className="space-y-4">
+      <BackgroundFields state={state} reviewer={reviewer} qualificationRequired={reviewer.is_external} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Hourly rate (₹)" name="hourly_rate_paise" state={state} required>
           {(p) => (
@@ -29,9 +139,6 @@ export function ReviewerSettingsForm({
               required
             />
           )}
-        </Field>
-        <Field label="Expertise" name="expertise" state={state} hint="Comma separated">
-          {(p) => <Input {...p} defaultValue={p.defaultValue ?? reviewer.expertise.join(", ")} />}
         </Field>
       </div>
       <Checkbox name="is_external" defaultChecked={reviewer.is_external} label="External reviewer (earns per review)" />
