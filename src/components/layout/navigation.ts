@@ -16,6 +16,7 @@ export type NavIcon =
   | "projects"
   | "clients"
   | "visits"
+  | "consultations"
   | "employees"
   | "worklogs"
   | "leave"
@@ -44,7 +45,13 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
           items: [
             { href: "/projects", label: "Projects", icon: "projects" },
             { href: "/clients", label: "Clients", icon: "clients" },
+          ],
+        },
+        {
+          label: "Appointments",
+          items: [
             { href: "/visits", label: "Client visits", icon: "visits" },
+            { href: "/consultations", label: "Consultations", icon: "consultations" },
           ],
         },
         {
@@ -95,8 +102,14 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
           items: [
             { href: "/work-logs", label: "Work log", icon: "worklogs" },
             { href: "/leave", label: "Leave", icon: "leave" },
-            { href: "/visits", label: "Client visits", icon: "visits" },
             { href: "/claims", label: "Expense claims", icon: "claims" },
+          ],
+        },
+        {
+          label: "Appointments",
+          items: [
+            { href: "/visits", label: "Client visits", icon: "visits" },
+            { href: "/consultations", label: "Consultations", icon: "consultations" },
           ],
         },
       ];

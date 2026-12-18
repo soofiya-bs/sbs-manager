@@ -97,6 +97,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"consultations": {
+                  Row: {
+                    "client_id": string | null,"contact_email": string | null,"contact_name": string | null,"contact_phone": string | null,"created_at": string,"duration_minutes": number,"host_id": string,"id": string,"location": string | null,"meeting_link": string | null,"mode": Database["public"]['Enums']["consultation_mode"],"notes": string | null,"project_id": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["consultation_status"],"topic": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id"?: string | null,"contact_email"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"duration_minutes"?: number,"host_id"?: string,"id"?: string,"location"?: string | null,"meeting_link"?: string | null,"mode"?: Database["public"]['Enums']["consultation_mode"],"notes"?: string | null,"project_id"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["consultation_status"],"topic": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "client_id"?: string | null,"contact_email"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"duration_minutes"?: number,"host_id"?: string,"id"?: string,"location"?: string | null,"meeting_link"?: string | null,"mode"?: Database["public"]['Enums']["consultation_mode"],"notes"?: string | null,"project_id"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["consultation_status"],"topic"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consultations_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consultations_host_id_fkey"
+      columns: ["host_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consultations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"employees": {
                   Row: {
                     "created_at": string,"designation": string | null,"employment_type": Database["public"]['Enums']["employment_type"],"joined_on": string | null,"location": string | null,"notes": string | null,"pay_rate_paise": number | null,"pay_type": Database["public"]['Enums']["pay_type"] | null,"profile_id": string,"skills": (string)[],"updated_at": string,"upi_id": string | null
@@ -736,7 +768,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "money_ledger": {
+                  Row: {
+                    "amount_paise": number | null,"direction": string | null,"id": string | null,"occurred_on": string | null,"party": string | null,"reference": string | null,"source": string | null,"title": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "admin_dashboard_summary":
@@ -795,6 +835,11 @@ isOneToOne: false
 "ist_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"money_ledger_totals":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "credit_count": number,"credited_paise": number,"debit_count": number,"debited_paise": number
+            }[]
+                           },
 "notify":
 { Args: { "p_body": string,"p_data"?: Json,"p_href": string,"p_kind": Database["public"]['Enums']["notification_kind"],"p_recipient": string,"p_title": string }; Returns: undefined
                            },
@@ -826,7 +871,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "admin"|"reviewer"|"employee"|"student","billing_status": "due"|"received"|"cancelled","email_status": "pending"|"sending"|"sent"|"failed"|"skipped","employment_type": "freelancer"|"part_time"|"full_time","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "cold"|"unqualified"|"warm"|"hot"|"future"|"junk","leave_status": "pending"|"approved"|"rejected"|"cancelled","leave_type": "casual"|"sick"|"unpaid"|"other","milestone_status": "planned"|"in_progress"|"completed","module_status": "not_started"|"in_progress"|"completed"|"repeat","notification_kind": "review_scheduled"|"review_updated"|"review_cancelled"|"review_reminder"|"feedback_published"|"orientation_scheduled"|"orientation_updated"|"orientation_cancelled"|"payment_due"|"payment_received"|"payment_issue"|"claim_decided"|"claim_reimbursed"|"leave_decided"|"task_assigned"|"work_submitted","pay_type": "hourly"|"monthly"|"per_project","payment_method": "upi"|"bank_transfer"|"cash"|"other"|"razorpay","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","project_service": "web_development"|"software_development"|"ai_application"|"custom_agent"|"other","project_status": "proposed"|"active"|"on_hold"|"completed"|"cancelled","review_outcome": "pass"|"repeat","reviewer_slot": "early_morning"|"daytime"|"evening"|"night","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"review"|"done"
+            "app_role": "admin"|"reviewer"|"employee"|"student","billing_status": "due"|"received"|"cancelled","consultation_mode": "online"|"phone"|"in_person","consultation_status": "scheduled"|"completed"|"cancelled"|"no_show","email_status": "pending"|"sending"|"sent"|"failed"|"skipped","employment_type": "freelancer"|"part_time"|"full_time","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "cold"|"unqualified"|"warm"|"hot"|"future"|"junk","leave_status": "pending"|"approved"|"rejected"|"cancelled","leave_type": "casual"|"sick"|"unpaid"|"other","milestone_status": "planned"|"in_progress"|"completed","module_status": "not_started"|"in_progress"|"completed"|"repeat","notification_kind": "review_scheduled"|"review_updated"|"review_cancelled"|"review_reminder"|"feedback_published"|"orientation_scheduled"|"orientation_updated"|"orientation_cancelled"|"payment_due"|"payment_received"|"payment_issue"|"claim_decided"|"claim_reimbursed"|"leave_decided"|"task_assigned"|"work_submitted","pay_type": "hourly"|"monthly"|"per_project","payment_method": "upi"|"bank_transfer"|"cash"|"other"|"razorpay","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","project_service": "web_development"|"software_development"|"ai_application"|"custom_agent"|"other","project_status": "proposed"|"active"|"on_hold"|"completed"|"cancelled","review_outcome": "pass"|"repeat","reviewer_slot": "early_morning"|"daytime"|"evening"|"night","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"review"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -946,7 +991,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["admin", "reviewer", "employee", "student"],"billing_status": ["due", "received", "cancelled"],"email_status": ["pending", "sending", "sent", "failed", "skipped"],"employment_type": ["freelancer", "part_time", "full_time"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["cold", "unqualified", "warm", "hot", "future", "junk"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"leave_type": ["casual", "sick", "unpaid", "other"],"milestone_status": ["planned", "in_progress", "completed"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"notification_kind": ["review_scheduled", "review_updated", "review_cancelled", "review_reminder", "feedback_published", "orientation_scheduled", "orientation_updated", "orientation_cancelled", "payment_due", "payment_received", "payment_issue", "claim_decided", "claim_reimbursed", "leave_decided", "task_assigned", "work_submitted"],"pay_type": ["hourly", "monthly", "per_project"],"payment_method": ["upi", "bank_transfer", "cash", "other", "razorpay"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"project_service": ["web_development", "software_development", "ai_application", "custom_agent", "other"],"project_status": ["proposed", "active", "on_hold", "completed", "cancelled"],"review_outcome": ["pass", "repeat"],"reviewer_slot": ["early_morning", "daytime", "evening", "night"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["todo", "in_progress", "review", "done"]
+            "app_role": ["admin", "reviewer", "employee", "student"],"billing_status": ["due", "received", "cancelled"],"consultation_mode": ["online", "phone", "in_person"],"consultation_status": ["scheduled", "completed", "cancelled", "no_show"],"email_status": ["pending", "sending", "sent", "failed", "skipped"],"employment_type": ["freelancer", "part_time", "full_time"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["cold", "unqualified", "warm", "hot", "future", "junk"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"leave_type": ["casual", "sick", "unpaid", "other"],"milestone_status": ["planned", "in_progress", "completed"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"notification_kind": ["review_scheduled", "review_updated", "review_cancelled", "review_reminder", "feedback_published", "orientation_scheduled", "orientation_updated", "orientation_cancelled", "payment_due", "payment_received", "payment_issue", "claim_decided", "claim_reimbursed", "leave_decided", "task_assigned", "work_submitted"],"pay_type": ["hourly", "monthly", "per_project"],"payment_method": ["upi", "bank_transfer", "cash", "other", "razorpay"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"project_service": ["web_development", "software_development", "ai_application", "custom_agent", "other"],"project_status": ["proposed", "active", "on_hold", "completed", "cancelled"],"review_outcome": ["pass", "repeat"],"reviewer_slot": ["early_morning", "daytime", "evening", "night"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["todo", "in_progress", "review", "done"]
           }
         }
 } as const
