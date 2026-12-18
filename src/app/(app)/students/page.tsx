@@ -1,17 +1,49 @@
+import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LinkButton } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
 import { Input } from "@/components/ui/form";
-import { Badge, Card, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
+import { Pagination } from "@/components/ui/pagination";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  PageHeader,
+  SummaryTile,
+  Table,
+  Td,
+  Th,
+  type TileTone,
+} from "@/components/ui/primitives";
 import { STUDENT_STATUSES } from "@/features/students/schemas";
 import { requireRole } from "@/lib/auth/dal";
 import { pageRange, parsePage, totalPages } from "@/lib/pagination";
+import type { Enums } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
-import { humanize } from "@/lib/utils";
+import { cn, humanize } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Students" };
+
+type StudentStatus = Enums<"student_status">;
+
+/** Dashboard tile colour per status; badges and tab dots use the same colour. */
+const STATUS_STYLE: Record<
+  StudentStatus,
+  { tile: TileTone; badge: "amber" | "blue" | "indigo" | "cyan" | "red"; dot: string; hint: string }
+> = {
+  orientation_pending: { tile: "amber", badge: "amber", dot: "bg-amber-400", hint: "Waiting for orientation" },
+  active: { tile: "sky", badge: "blue", dot: "bg-blue-400", hint: "Learning weekly" },
+  paused: { tile: "indigo", badge: "indigo", dot: "bg-indigo-400", hint: "On a break" },
+  completed: { tile: "cyan", badge: "cyan", dot: "bg-cyan-400", hint: "Finished the roadmap" },
+  dropped: { tile: "rose", badge: "red", dot: "bg-rose-400", hint: "Left the programme" },
+};
+
+const LEVEL_TONES: Record<Enums<"skill_level">, "cyan" | "indigo" | "blue"> = {
+  beginner: "cyan",
+  intermediate: "indigo",
+  advanced: "blue",
+};
 
 export default async function StudentsPage({ searchParams }: PageProps<"/students">) {
   await requireRole("admin");
@@ -19,7 +51,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
   const status =
     typeof params.status === "string" && (STUDENT_STATUSES as readonly string[]).includes(params.status)
-      ? (params.status as (typeof STUDENT_STATUSES)[number])
+      ? (params.status as StudentStatus)
       : undefined;
   const page = parsePage(params.page);
 
@@ -41,37 +73,76 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
     query = query.or(`full_name.ilike.%${safe}%,email.ilike.%${safe}%`);
   }
 
-  const { data: students, count, error } = await query;
+  // Per-status totals for the tiles (cheap indexed counts, independent of the search).
+  const [{ data: students, count, error }, ...statusCounts] = await Promise.all([
+    query,
+    ...STUDENT_STATUSES.map((s) =>
+      supabase.from("students").select("id", { count: "exact", head: true }).eq("status", s),
+    ),
+  ]);
   if (error) throw error;
   const pages = totalPages(count);
+  const filterHref = (s?: StudentStatus) => {
+    const search = new URLSearchParams();
+    if (q) search.set("q", q);
+    if (s) search.set("status", s);
+    const qs = search.toString();
+    return qs ? `/students?${qs}` : "/students";
+  };
 
   return (
     <>
       <PageHeader
         title="Students"
-        description={`${count ?? 0} student${count === 1 ? "" : "s"}`}
-        actions={<LinkButton href="/students/new">New student</LinkButton>}
+        description={`${count ?? 0} student${count === 1 ? "" : "s"}${status ? ` · ${humanize(status).toLowerCase()}` : ""}`}
+        actions={
+          <LinkButton
+            href="/students/new"
+            className="bg-tile-rose text-rose-900 ring-1 ring-rose-200 ring-inset hover:bg-rose-200"
+          >
+            New student
+          </LinkButton>
+        }
       />
 
-      <form className="mb-4 flex flex-wrap gap-2" role="search">
-        <Input name="q" defaultValue={q} placeholder="Search name or email" className="max-w-xs" aria-label="Search" />
-        <select
-          name="status"
-          defaultValue={status ?? ""}
-          className="border-line h-10 rounded-lg border bg-white px-3 text-sm"
-          aria-label="Status"
-        >
-          <option value="">All statuses</option>
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {STUDENT_STATUSES.map((s, i) => (
+          <SummaryTile
+            key={s}
+            title={humanize(s)}
+            count={statusCounts[i].count ?? 0}
+            hint={STATUS_STYLE[s].hint}
+            href={filterHref(s)}
+            tone={STATUS_STYLE[s].tile}
+          />
+        ))}
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <form role="search" className="w-full max-w-xs">
+          {status && <input type="hidden" name="status" value={status} />}
+          <label className="shadow-soft flex h-10 items-center gap-2 rounded-full bg-white/85 px-4 ring-1 ring-white">
+            <Search className="text-muted size-4" aria-hidden />
+            <span className="sr-only">Search students</span>
+            <Input
+              name="q"
+              defaultValue={q}
+              placeholder="Search name or email"
+              className="h-auto border-0 bg-transparent p-0 focus:ring-0"
+            />
+          </label>
+        </form>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
+          <FilterLink href={filterHref()} active={!status}>
+            All
+          </FilterLink>
           {STUDENT_STATUSES.map((s) => (
-            <option key={s} value={s}>
+            <FilterLink key={s} href={filterHref(s)} active={status === s} dot={STATUS_STYLE[s].dot}>
               {humanize(s)}
-            </option>
+            </FilterLink>
           ))}
-        </select>
-        <button type="submit" className="border-line hover:bg-brand-50 h-10 rounded-lg border bg-white px-4 text-sm">
-          Filter
-        </button>
-      </form>
+        </div>
+      </div>
 
       <Card>
         {students.length === 0 ? (
@@ -93,9 +164,13 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
               {students.map((s) => {
                 const active = s.enrollments.find((e) => e.status === "active");
                 return (
-                  <tr key={s.id} className="hover:bg-brand-50/50">
+                  // The name link stretches over the whole row, so any cell opens the student.
+                  <tr key={s.id} className="relative cursor-pointer">
                     <Td>
-                      <Link href={`/students/${s.id}`} className="text-brand-700 font-medium hover:underline">
+                      <Link
+                        href={`/students/${s.id}`}
+                        className="text-brand-700 font-medium after:absolute after:inset-0 hover:underline"
+                      >
                         {s.full_name}
                       </Link>
                       <p className="text-muted text-xs">{s.email}</p>
@@ -112,7 +187,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
                     <Td>
                       <div className="flex flex-wrap gap-1">
                         {s.assessed_level ? (
-                          <Badge tone="blue">{humanize(s.assessed_level)}</Badge>
+                          <Badge tone={LEVEL_TONES[s.assessed_level]}>{humanize(s.assessed_level)}</Badge>
                         ) : (
                           <span className="text-muted">—</span>
                         )}
@@ -120,7 +195,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
                       </div>
                     </Td>
                     <Td>
-                      <StatusBadge status={s.status} />
+                      <Badge tone={STATUS_STYLE[s.status].badge}>{humanize(s.status)}</Badge>
                     </Td>
                   </tr>
                 );
@@ -132,5 +207,34 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
 
       <Pagination basePath="/students" filters={{ q, status }} page={page} totalPages={pages} />
     </>
+  );
+}
+
+function FilterLink({
+  href,
+  active,
+  dot,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  dot?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      role="tab"
+      aria-selected={active}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ring-1 ring-inset",
+        active
+          ? "bg-tile-sky text-navy-900 ring-brand-200 font-semibold"
+          : "text-ink ring-line hover:bg-tile-sky/50 bg-white",
+      )}
+    >
+      {dot && <span aria-hidden className={cn("size-2 rounded-full", dot)} />}
+      {children}
+    </Link>
   );
 }
