@@ -5,6 +5,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { addSelfAsReviewer } from "@/features/reviewers/actions";
+import { slotLabels } from "@/features/reviewers/slots";
 import { requireRole } from "@/lib/auth/dal";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -51,6 +52,7 @@ export default async function ReviewersPage() {
               <tr>
                 <Th>Reviewer</Th>
                 <Th>Type</Th>
+                <Th>Available (IST)</Th>
                 <Th>Rate</Th>
                 <Th className="text-right">Unpaid</Th>
                 <Th className="text-right">Paid to date</Th>
@@ -78,6 +80,13 @@ export default async function ReviewersPage() {
                         <Badge tone={r.is_external ? "blue" : "slate"}>{r.is_external ? "External" : "Internal"}</Badge>
                         {!r.is_active && <Badge tone="red">Inactive</Badge>}
                       </div>
+                    </Td>
+                    <Td className="text-xs whitespace-nowrap">
+                      {r.available_slots.length ? (
+                        slotLabels(r.available_slots).map((label) => <div key={label}>{label}</div>)
+                      ) : (
+                        <span className="text-muted">Not set</span>
+                      )}
                     </Td>
                     <Td>{r.is_external ? `${formatINR(r.hourly_rate_paise)}/hr` : "—"}</Td>
                     <Td className="text-right font-medium">

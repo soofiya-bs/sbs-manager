@@ -17,6 +17,7 @@ import {
 import { recordPayout, updateReviewer } from "@/features/reviewers/actions";
 import { getReviewerLedger } from "@/features/reviewers/earnings";
 import { PayoutForm, ReviewerSettingsForm } from "@/features/reviewers/forms";
+import { slotLabels } from "@/features/reviewers/slots";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate, todayIst } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
@@ -60,8 +61,8 @@ export default async function ReviewerPage({ params, searchParams }: PageProps<"
           </Notice>
         </div>
       )}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader
               title="Unpaid reviews"
@@ -105,7 +106,7 @@ export default async function ReviewerPage({ params, searchParams }: PageProps<"
             )}
           </Card>
         </div>
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader title="Background" />
             <CardBody>
@@ -128,6 +129,10 @@ export default async function ReviewerPage({ params, searchParams }: PageProps<"
                     value: reviewer.projects && <span className="whitespace-pre-line">{reviewer.projects}</span>,
                   },
                   { label: "Expertise", value: reviewer.expertise.join(", ") || null },
+                  {
+                    label: "Available slots (IST)",
+                    value: reviewer.available_slots.length ? slotLabels(reviewer.available_slots).join("\n") : null,
+                  },
                 ]}
               />
             </CardBody>

@@ -12,7 +12,9 @@ export type { ActionState };
 export function formValues(formData: FormData): Record<string, string> {
   const values: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
-    if (typeof value === "string" && !key.startsWith("$ACTION")) values[key] = value;
+    if (typeof value !== "string" || key.startsWith("$ACTION")) continue;
+    // Repeated keys (checkbox groups) are joined so every ticked option survives.
+    values[key] = key in values ? `${values[key]},${value}` : value;
   }
   return values;
 }

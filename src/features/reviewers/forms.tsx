@@ -7,9 +7,12 @@ import { Table, Td, Th } from "@/components/ui/primitives";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { formatINR, paiseToRupeesInput } from "@/lib/money";
 
+import { REVIEWER_SLOTS, type ReviewerSlot } from "./slots";
+
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
 type Background = {
+  available_slots: ReviewerSlot[];
   qualification: string | null;
   experience_years: number | null;
   companies: string | null;
@@ -29,7 +32,7 @@ function BackgroundFields({
 }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+      <div className="grid gap-4 @md:grid-cols-[1fr_180px]">
         <Field label="Qualification" name="qualification" state={state} required={qualificationRequired}>
           {(p) => (
             <Input
@@ -80,15 +83,45 @@ function BackgroundFields({
       <Field label="Expertise" name="expertise" state={state} hint="Comma separated, e.g. LangGraph, RAG, MLOps">
         {(p) => <Input {...p} defaultValue={p.defaultValue ?? reviewer?.expertise.join(", ") ?? ""} />}
       </Field>
+      <SlotPicker state={state} selected={reviewer?.available_slots ?? []} />
     </>
+  );
+}
+
+/** Multi-select of review time slots; keeps the ticks after a failed submit. */
+function SlotPicker({ state, selected }: { state: ActionState; selected: ReviewerSlot[] }) {
+  const echoed = state.values ? (state.values.available_slots ?? "").split(",").filter(Boolean) : null;
+  const ticked = new Set<string>(echoed ?? selected);
+  const error = state.fieldErrors?.available_slots?.[0];
+  return (
+    <fieldset aria-describedby="slots-hint">
+      <legend className="text-ink text-sm font-medium">Available slots</legend>
+      <p id="slots-hint" className="text-muted mt-0.5 text-xs">
+        When they can take reviews (IST). Pick all that apply.
+      </p>
+      <div className="mt-2 grid gap-2 @md:grid-cols-2">
+        {REVIEWER_SLOTS.map((slot) => (
+          <Checkbox
+            // Remount when the echoed values change so defaultChecked applies after an error.
+            key={`${slot.value}-${ticked.has(slot.value)}`}
+            name="available_slots"
+            value={slot.value}
+            defaultChecked={ticked.has(slot.value)}
+            label={slot.label}
+            className="ring-line has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-300 items-center rounded-xl bg-white px-3 py-2 ring-1"
+          />
+        ))}
+      </div>
+      {error && <p className="text-danger mt-1 text-xs">{error}</p>}
+    </fieldset>
   );
 }
 
 export function NewReviewerForm({ action, defaultRatePaise }: { action: Action; defaultRatePaise: number }) {
   const [state, formAction] = useActionState(action, initialActionState);
   return (
-    <form action={formAction} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form action={formAction} className="@container space-y-5">
+      <div className="grid gap-4 @md:grid-cols-2">
         <Field label="Full name" name="full_name" state={state} required>
           {(p) => <Input {...p} defaultValue={p.defaultValue ?? ""} autoComplete="off" maxLength={120} required />}
         </Field>
@@ -127,9 +160,9 @@ export function ReviewerSettingsForm({
 }) {
   const [state, formAction] = useActionState(action, initialActionState);
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="@container space-y-4">
       <BackgroundFields state={state} reviewer={reviewer} qualificationRequired={reviewer.is_external} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @md:grid-cols-2">
         <Field label="Hourly rate (₹)" name="hourly_rate_paise" state={state} required>
           {(p) => (
             <Input

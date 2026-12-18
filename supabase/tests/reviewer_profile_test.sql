@@ -1,7 +1,7 @@
 -- Reviewer background fields: limits and who may change them.
 -- Run with: npx supabase test db
 begin;
-select plan(6);
+select plan(9);
 
 create or replace function pg_temp.login(p_id uuid) returns void language plpgsql as $$
 begin
@@ -33,6 +33,20 @@ select throws_ok(
 select throws_ok(
   $$update public.reviewers set projects = repeat('x', 4001) where profile_id = '7e000000-0000-4000-8000-000000000001'$$,
   '23514', null, 'projects text is length-limited');
+
+update public.reviewers set available_slots = '{early_morning,night}'
+  where profile_id = '7e000000-0000-4000-8000-000000000001';
+select is(
+  (select available_slots::text[] from public.reviewers where profile_id = '7e000000-0000-4000-8000-000000000001'),
+  array['early_morning', 'night'], 'stores several available slots');
+
+select throws_ok(
+  $$update public.reviewers set available_slots = '{lunch}' where profile_id = '7e000000-0000-4000-8000-000000000001'$$,
+  '22P02', null, 'unknown slots are refused');
+
+select is(
+  (select available_slots from public.reviewers where profile_id = (select profile_id from public.reviewers where profile_id <> '7e000000-0000-4000-8000-000000000001' limit 1)) is not null,
+  true, 'existing reviewers default to no slots rather than null');
 
 -- The reviewer can read their own background but not change it.
 select pg_temp.login('7e000000-0000-4000-8000-000000000001');

@@ -36,8 +36,19 @@ const experienceYears = z
       .nullable(),
   );
 
+const availableSlots = z
+  .array(z.enum(Constants.public.Enums.reviewer_slot, { error: "Choose a listed time slot." }))
+  .max(4)
+  .transform((slots) => Array.from(new Set(slots)));
+
+/** FormData -> plain object, keeping every ticked time slot. */
+function reviewerInput(formData: FormData): Record<string, unknown> {
+  return { ...Object.fromEntries(formData), available_slots: formData.getAll("available_slots") };
+}
+
 /** Background fields shared by "add reviewer" and the reviewer settings form. */
 const backgroundSchema = z.object({
+  available_slots: availableSlots,
   qualification: requiredText(200, "Qualification"),
   experience_years: experienceYears,
   companies: optionalText(2000),
@@ -57,7 +68,7 @@ export async function createReviewer(_prev: ActionState, formData: FormData): Pr
   let id: string | undefined;
   const result = await runAction(async () => {
     await authorize("admin");
-    const parsed = newReviewerSchema.safeParse(Object.fromEntries(formData));
+    const parsed = newReviewerSchema.safeParse(reviewerInput(formData));
     if (!parsed.success) return validationError(parsed.error, formData);
     const { full_name, email, phone, ...reviewer } = parsed.data;
 
@@ -90,7 +101,7 @@ export async function updateReviewer(reviewerId: string, _prev: ActionState, for
   return runAction(async () => {
     await authorize("admin");
     const id = uuid.parse(reviewerId);
-    const input = Object.fromEntries(formData);
+    const input = reviewerInput(formData);
     const schema = input.is_external === "on" ? reviewerSchema : internalReviewerSchema;
     const parsed = schema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error, formData);
