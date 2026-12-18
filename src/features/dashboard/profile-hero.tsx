@@ -29,12 +29,16 @@ export function ProfileHero({
           <p className="text-muted mt-2 text-sm">{email}</p>
         </div>
       </div>
+      {/* Each stat spans four subgrid rows (label, value, hint, bar) so every row
+          lines up across columns even when a label wraps. */}
       <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label}>
-            <dt className="text-muted text-sm">{stat.label}</dt>
-            <dd className="text-ink mt-1 text-2xl font-semibold tracking-tight">{stat.value}</dd>
-            {stat.hint && <dd className="text-muted text-xs">{stat.hint}</dd>}
+          <div key={stat.label} className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0">
+            <dt className="text-muted self-end text-sm">{stat.label}</dt>
+            <dd className="text-ink mt-1 truncate text-2xl font-semibold tracking-tight">{stat.value}</dd>
+            <dd className="text-muted truncate text-xs" title={typeof stat.hint === "string" ? stat.hint : undefined}>
+              {stat.hint}
+            </dd>
             <span className={`mt-3 block h-1.5 rounded-full ${stat.bar}`} aria-hidden />
           </div>
         ))}

@@ -172,19 +172,19 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     {
       label: "Active students",
       value: String(s.active_students),
-      hint: `${s.open_leads} open leads`,
+      hint: `${s.open_leads} open lead${s.open_leads === 1 ? "" : "s"}`,
       bar: "bg-brand-300",
     },
     {
       label: "Collected this month",
       value: formatINR(s.collected_month_paise + s.project_income_month_paise),
-      hint: `Fees + projects · ${s.active_projects} active project${s.active_projects === 1 ? "" : "s"}`,
+      hint: "Fees and project payments",
       bar: "bg-cyan-300",
     },
     {
       label: "Pending collection",
       value: formatINR(s.pending_payments_paise),
-      hint: `${s.pending_payments_count} payments`,
+      hint: `${s.pending_payments_count} payment${s.pending_payments_count === 1 ? "" : "s"}`,
       bar: "bg-indigo-300",
     },
     {

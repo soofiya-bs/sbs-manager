@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/ui/action-button";
-import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { addSelfAsReviewer } from "@/features/reviewers/actions";
 import { requireRole } from "@/lib/auth/dal";
@@ -29,21 +28,18 @@ export default async function ReviewersPage() {
         title="Reviewers"
         description="External reviewers earn their hourly rate for every completed review."
         actions={
-          <>
-            {!isSelfReviewer && (
-              <ActionButton action={addSelfAsReviewer} variant="secondary">
-                Add me as a reviewer
-              </ActionButton>
-            )}
-            <LinkButton href="/settings/users?role=reviewer">Invite reviewer</LinkButton>
-          </>
+          !isSelfReviewer && (
+            <ActionButton action={addSelfAsReviewer} variant="secondary">
+              Add me as a reviewer
+            </ActionButton>
+          )
         }
       />
       <Card>
         {reviewers.length === 0 ? (
           <EmptyState
             title="No reviewers yet"
-            description="Invite an outside reviewer, or add yourself to take reviews."
+            description="Give someone the Reviewer role in Settings → Users, or add yourself to take reviews."
           />
         ) : (
           <Table>
