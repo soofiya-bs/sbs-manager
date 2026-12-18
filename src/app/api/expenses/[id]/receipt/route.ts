@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { RECEIPT_BUCKET } from "@/features/expenses/storage";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { receiptMimeFromPath } from "@/lib/receipt-file";
+import { invoiceFilename, receiptMimeFromPath } from "@/lib/receipt-file";
 import { createClient } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
 
@@ -20,7 +20,11 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/e
   if (!uuid.safeParse(id).success) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const supabase = await createClient();
-  const { data: expense } = await supabase.from("expenses").select("receipt_path").eq("id", id).maybeSingle();
+  const { data: expense } = await supabase
+    .from("expenses")
+    .select("receipt_path, title, spent_on")
+    .eq("id", id)
+    .maybeSingle();
   const path = expense?.receipt_path;
   const mime = path ? receiptMimeFromPath(path) : null;
   if (!path || !mime) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -29,7 +33,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/e
   if (error || !file) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const download = request.nextUrl.searchParams.get("download") === "1";
-  const filename = `receipt-${id.slice(0, 8)}.${path.split(".").pop()}`;
+  const filename = invoiceFilename(expense.title, expense.spent_on, id, path.split(".").pop() ?? "bin");
   return new NextResponse(file.stream(), {
     headers: {
       "Content-Type": mime,

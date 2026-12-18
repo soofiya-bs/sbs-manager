@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { detectReceiptKind, MAX_RECEIPT_BYTES, readReceiptField, receiptMimeFromPath } from "../receipt-file";
+import {
+  detectReceiptKind,
+  invoiceFilename,
+  MAX_RECEIPT_BYTES,
+  readReceiptField,
+  receiptMimeFromPath,
+} from "../receipt-file";
 
 const bytes = (...values: number[]) => new Uint8Array(values) as Uint8Array<ArrayBuffer>;
 const file = (data: Uint8Array<ArrayBuffer>, name = "x.bin", type = "application/octet-stream") =>
@@ -41,5 +47,23 @@ describe("receipt files", () => {
   it("maps stored paths back to a content type", () => {
     expect(receiptMimeFromPath("a/b.pdf")).toBe("application/pdf");
     expect(receiptMimeFromPath("a/b.html")).toBeNull();
+  });
+});
+
+describe("invoiceFilename", () => {
+  it("builds a readable name from the date and title", () => {
+    expect(invoiceFilename("Cab to client office", "2026-12-16", "1a2b3c4d-0000", "PDF")).toBe(
+      "invoice-2026-12-16-cab-to-client-office.pdf",
+    );
+  });
+
+  it("keeps only safe characters so the download header cannot be broken", () => {
+    const name = invoiceFilename('Café "lunch"\r\nX-Evil: 1; ₹500', "2026-12-16", "1a2b3c4d", "jpg");
+    expect(name).toMatch(/^[a-z0-9.-]+$/);
+    expect(name).toBe("invoice-2026-12-16-cafe-lunch-x-evil-1-500.jpg");
+  });
+
+  it("falls back to the id when the title has no usable characters", () => {
+    expect(invoiceFilename("₹₹₹", "bad-date", "1a2b3c4d-ffff", "../exe")).toBe("invoice-1a2b3c4d.bin");
   });
 });

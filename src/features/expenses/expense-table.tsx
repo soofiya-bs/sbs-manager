@@ -1,4 +1,4 @@
-import { Paperclip } from "lucide-react";
+import { Download, Eye, Paperclip } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
@@ -44,6 +44,7 @@ export function ExpenseTable({
           {showClaimant && <Th>Paid by</Th>}
           <Th className="text-right">Amount</Th>
           <Th>Status</Th>
+          <Th>Invoice</Th>
         </tr>
       </thead>
       <tbody>
@@ -64,6 +65,33 @@ export function ExpenseTable({
             <Td className="text-right font-medium whitespace-nowrap">{formatINR(e.amount_paise)}</Td>
             <Td>
               <StatusBadge status={e.status} />
+            </Td>
+            <Td>
+              {e.receipt_path ? (
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href={`/api/expenses/${e.id}/receipt`}
+                    target="_blank"
+                    rel="noopener"
+                    className="bg-tile-sky text-navy-900 hover:bg-brand-200 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold"
+                    title={`View the invoice for ${e.title}`}
+                  >
+                    <Eye className="size-3.5" aria-hidden />
+                    View
+                  </a>
+                  <a
+                    href={`/api/expenses/${e.id}/receipt?download=1`}
+                    download
+                    className="text-navy-900 ring-line hover:bg-brand-50 grid size-8 place-items-center rounded-full bg-white ring-1 ring-inset"
+                    aria-label={`Download the invoice for ${e.title}`}
+                    title="Download"
+                  >
+                    <Download className="size-3.5" aria-hidden />
+                  </a>
+                </div>
+              ) : (
+                <span className="text-muted text-xs">Not attached</span>
+              )}
             </Td>
           </tr>
         ))}

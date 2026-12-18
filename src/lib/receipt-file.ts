@@ -44,3 +44,20 @@ export async function readReceiptField(value: FormDataEntryValue | null): Promis
   if (!kind) return "Upload a PDF, PNG, JPG or WebP file.";
   return { bytes, kind };
 }
+
+/**
+ * "invoice-2026-12-16-cab-to-client-office.pdf". ASCII letters, digits and
+ * dashes only, so the header can never be broken by user-entered titles.
+ */
+export function invoiceFilename(title: string, spentOn: string, id: string, extension: string) {
+  const slug = title
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50)
+    .replace(/-+$/g, "");
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(spentOn) ? spentOn : "";
+  const ext = /^[a-z0-9]{1,5}$/i.test(extension) ? extension.toLowerCase() : "bin";
+  return `${["invoice", date, slug || id.slice(0, 8)].filter(Boolean).join("-")}.${ext}`;
+}
