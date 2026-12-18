@@ -1,12 +1,12 @@
 import { CalendarDays, KeyRound, LogOut, Search } from "lucide-react";
 import Link from "next/link";
+import { ROLE_LABELS } from "@/lib/auth/role-labels";
 
 import { navigationFor } from "@/components/layout/navigation";
 import { MobileNav, SidebarNav } from "@/components/layout/sidebar";
 import { LinkButton } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/primitives";
 import { requireUser } from "@/lib/auth/dal";
-import { humanize } from "@/lib/utils";
 
 import { signOut } from "../(auth)/actions";
 
@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
             <span className="bg-brand-100/70 text-brand-800 rounded-full px-2.5 py-1 text-xs font-medium">
-              {humanize(user.role)}
+              {ROLE_LABELS[user.role]}
             </span>
             <div className="flex gap-1.5">
               <Link

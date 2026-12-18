@@ -199,12 +199,13 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 space-y-6">
         <ProfileHero
-          name={user.fullName}
+          name="Welcome CEO"
+          avatarName={user.fullName}
           email={user.email}
           stats={stats}
           subtitle={
             <>
-              <span className="text-ink font-medium">Administrator</span>
+              <span className="text-ink font-medium">CEO</span>
               {daysOnPlatform && ` · ${daysOnPlatform} day${daysOnPlatform === 1 ? "" : "s"} on SBS Manager`}
             </>
           }

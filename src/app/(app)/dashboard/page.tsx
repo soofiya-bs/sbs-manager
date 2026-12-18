@@ -11,12 +11,20 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
-  const { denied } = await searchParams;
+  const { denied, welcome } = await searchParams;
   const firstName = user.fullName.split(" ")[0];
 
   return (
     <>
-      <PageHeader title={`Hello, ${firstName}`} description="Here is what needs your attention." />
+      <PageHeader
+        title={user.role === "admin" ? "Dashboard" : `Hello, ${firstName}`}
+        description="Here is what needs your attention."
+      />
+      {welcome && user.role === "student" && (
+        <div className="mb-6">
+          <Notice tone="green">Thanks! Your profile is saved. You can update it any time from My profile.</Notice>
+        </div>
+      )}
       {denied && (
         <div className="mb-6">
           <Notice tone="amber">You do not have access to that page.</Notice>

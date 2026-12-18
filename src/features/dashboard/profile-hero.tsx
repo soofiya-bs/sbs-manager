@@ -7,11 +7,14 @@ export type HeroStat = { label: string; value: ReactNode; hint?: ReactNode; bar:
 /** Dashboard header card: who you are and the figures that matter to you. */
 export function ProfileHero({
   name,
+  avatarName,
   subtitle,
   email,
   stats,
 }: {
   name: string;
+  /** Whose initials to show, when the heading is not a person's name. */
+  avatarName?: string;
   subtitle: ReactNode;
   email: string;
   stats: HeroStat[];
@@ -19,7 +22,7 @@ export function ProfileHero({
   return (
     <Card className="p-6">
       <div className="flex flex-wrap items-center gap-5">
-        <Avatar name={name} size="lg" />
+        <Avatar name={avatarName ?? name} size="lg" />
         <div className="min-w-0">
           <p className="text-ink text-xl font-semibold tracking-tight">{name}</p>
           <p className="text-muted mt-0.5 text-sm">{subtitle}</p>

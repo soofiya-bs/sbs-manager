@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ROLE_LABELS } from "@/lib/auth/role-labels";
 
 import { Field, FormMessage, Input, Select, SubmitButton } from "@/components/ui/form";
 import { initialActionState, type ActionState } from "@/lib/action-state";
@@ -23,7 +24,7 @@ export function InviteForm({ defaultRole }: { defaultRole?: string }) {
           <Select {...p} defaultValue={p.defaultValue ?? defaultRole ?? "reviewer"}>
             <option value="reviewer">Reviewer</option>
             <option value="employee">Employee</option>
-            <option value="admin">Admin</option>
+            <option value="admin">CEO (full access)</option>
           </Select>
         )}
       </Field>
@@ -52,7 +53,7 @@ export function UserAccessForm({
       <Select name="role" defaultValue={role} className="h-8 w-32 text-xs" aria-label="Role">
         {roles.map((r) => (
           <option key={r} value={r}>
-            {humanize(r)}
+            {ROLE_LABELS[r as keyof typeof ROLE_LABELS] ?? humanize(r)}
           </option>
         ))}
       </Select>
