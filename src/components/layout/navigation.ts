@@ -19,7 +19,8 @@ export type NavIcon =
   | "employees"
   | "worklogs"
   | "leave"
-  | "tasks";
+  | "tasks"
+  | "profile";
 
 export type NavItem = { href: string; label: string; icon: NavIcon };
 export type NavGroup = { label?: string; items: NavItem[] };
@@ -100,6 +101,13 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
         },
       ];
     case "student":
-      return [{ items: [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }] }];
+      return [
+        {
+          items: [
+            { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+            { href: "/profile", label: "My profile", icon: "profile" },
+          ],
+        },
+      ];
   }
 }

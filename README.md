@@ -13,10 +13,11 @@ Internal operations tool for SBS — a remote-first company offering personalise
 
 ### Mentorship rules encoded in the system
 
+- An admin adds a student with contact details and invites them. The **student fills in their own basic details** (background, current work, goal, fresher status) from the portal; **the evaluation** (assessed level and notes) is written only by admins and the student's reviewers. The database enforces who may change which fields, and fresher status locks once the student is assessed.
 - Orientation is a paid first session (default ₹1,500); it records the student's **assessed level**.
 - Weekly modules are self-learning; each student has a **custom roadmap**.
 - Reviews are paid per session; the price is set per review. A **repeat** outcome means the week is reviewed — and paid for — again.
-- **Freshers** (never explored or worked in any tech stack) cannot join **Gen AI** unless an admin records an override with a reason. Enforced in the database.
+- **Freshers** (never explored or worked in any tech stack) — and students who have not yet answered — cannot join **Gen AI** unless an admin records an override with a reason. Enforced in the database.
 - External reviewers earn their hourly rate (default ₹400/hour) per completed review; the rate is snapshotted at completion.
 
 ### Finance rules encoded in the system

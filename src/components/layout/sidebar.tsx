@@ -18,6 +18,7 @@ import {
   Settings,
   UserCog,
   UserPlus,
+  UserRound,
   Users,
   Wallet,
   type LucideIcon,
@@ -49,6 +50,7 @@ const icons: Record<NavIcon, LucideIcon> = {
   worklogs: Clock,
   leave: CalendarOff,
   tasks: ListTodo,
+  profile: UserRound,
 };
 
 function isActive(pathname: string, href: string, all: NavItem[]) {

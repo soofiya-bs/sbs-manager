@@ -32,7 +32,7 @@ export default async function EditStudentPage({ params }: PageProps<"/students/[
       />
       <Card>
         <CardBody>
-          <StudentForm action={updateStudent.bind(null, id)} student={student} mode="edit" />
+          <StudentForm action={updateStudent.bind(null, id)} student={student} />
         </CardBody>
       </Card>
     </div>

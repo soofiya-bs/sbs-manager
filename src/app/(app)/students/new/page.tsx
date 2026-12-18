@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Card, CardBody, PageHeader } from "@/components/ui/primitives";
 import { createStudent } from "@/features/students/actions";
-import { StudentForm } from "@/features/students/student-form";
+import { NewStudentForm } from "@/features/students/student-form";
 import { requireRole } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
@@ -29,11 +29,11 @@ export default async function NewStudentPage({ searchParams }: PageProps<"/stude
     <div className="max-w-3xl">
       <PageHeader
         title="New student"
-        description="The profile reviewers read to understand the candidate: past, present and goal."
+        description="Add their contact details. The student fills in their background and goal from the portal; you and their reviewers add the assessment."
       />
       <Card>
         <CardBody>
-          <StudentForm action={createStudent} student={defaults} leadId={defaults ? leadId : undefined} mode="create" />
+          <NewStudentForm action={createStudent} student={defaults} leadId={defaults ? leadId : undefined} />
         </CardBody>
       </Card>
     </div>

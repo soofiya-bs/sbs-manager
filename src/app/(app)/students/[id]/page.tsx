@@ -38,7 +38,8 @@ import {
 import { ResourceList } from "@/features/mentorship/resource-list";
 import { listReviewerOptions } from "@/features/reviewers/queries";
 import { getAppSettings } from "@/features/settings/queries";
-import { grantPortalAccess } from "@/features/students/actions";
+import { grantPortalAccess, saveAssessment } from "@/features/students/actions";
+import { AssessmentForm } from "@/features/students/student-form";
 import { listActiveTracks } from "@/features/tracks/queries";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate, formatDateTime } from "@/lib/dates";
@@ -108,6 +109,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
         actions={
           <>
             <StatusBadge status={student.status} />
+            {!student.profile_completed_at && <Badge tone="amber">Profile pending</Badge>}
             {student.is_fresher && <Badge tone="amber">Fresher</Badge>}
             {student.assessed_level && <Badge tone="blue">{humanize(student.assessed_level)}</Badge>}
             <LinkButton href={`/students/${id}/edit`} variant="secondary" size="sm">
@@ -121,11 +123,16 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
         <div className="space-y-6 lg:col-span-2">
           {/* Profile */}
           <Card>
-            <CardHeader
-              title="Profile"
-              description="Background, current situation and goal — shared with assigned reviewers."
-            />
-            <CardBody>
+            <CardHeader title="Profile" description="Filled in by the student. Shared with their reviewers." />
+            <CardBody className="space-y-4">
+              {!student.profile_completed_at && (
+                <Notice tone="amber">
+                  {student.full_name} has not filled in their profile yet.{" "}
+                  {student.profile_id
+                    ? "They will be asked to when they next sign in."
+                    : "Invite them to the student portal (on the right) so they can."}
+                </Notice>
+              )}
               <DescriptionList
                 items={[
                   { label: "Goal", value: student.goal },
@@ -142,7 +149,6 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
                       </span>
                     ) : null,
                   },
-                  { label: "Assessment notes", value: student.assessment_notes },
                   { label: "Phone", value: student.phone },
                   { label: "City", value: student.city },
                   {
@@ -171,6 +177,16 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
                   },
                 ]}
               />
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Our assessment"
+              description="Your and the reviewers' evaluation. Not shown to the student."
+            />
+            <CardBody>
+              <AssessmentForm action={saveAssessment.bind(null, id)} student={student} />
             </CardBody>
           </Card>
 
@@ -249,7 +265,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
                       <EnrollForm
                         action={enrollStudent.bind(null, id)}
                         tracks={tracks.filter((t) => t.id !== activeEnrollment.track_id)}
-                        isFresher={student.is_fresher}
+                        isFresher={student.is_fresher ?? true}
                         submitLabel="Switch track"
                       />
                       <EndEnrollmentForm action={endEnrollment.bind(null, id, activeEnrollment.id)} />
@@ -266,7 +282,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
                   <EnrollForm
                     action={enrollStudent.bind(null, id)}
                     tracks={tracks}
-                    isFresher={student.is_fresher}
+                    isFresher={student.is_fresher ?? true}
                     submitLabel="Enroll"
                   />
                 </>
@@ -451,11 +467,13 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
             <CardBody>
               {student.profile_id ? (
                 <p className="text-muted text-sm">
-                  The student has a login to view their roadmap, reviews and payments.
+                  The student has a login to fill in their profile and view their roadmap, reviews and payments.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-muted text-sm">Send an invitation to {student.email} to create their login.</p>
+                  <p className="text-muted text-sm">
+                    Send an invitation to {student.email} so they can sign in and fill in their profile.
+                  </p>
                   <ActionButton action={grantPortalAccess.bind(null, id)} variant="primary">
                     Invite to portal
                   </ActionButton>

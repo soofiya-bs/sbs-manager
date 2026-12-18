@@ -1,4 +1,5 @@
 import { CalendarClock, Video } from "lucide-react";
+import { redirect } from "next/navigation";
 
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, EmptyState, StatusBadge, SummaryTile } from "@/components/ui/primitives";
@@ -17,7 +18,8 @@ import { Timeline } from "./timeline";
 /** Read-only portal view. Row Level Security limits every query to the student's own data. */
 export async function StudentDashboard({ user }: { user: CurrentUser }) {
   const supabase = await createClient();
-  const [{ data: enrollment }, { data: payments }] = await Promise.all([
+  const [{ data: me }, { data: enrollment }, { data: payments }] = await Promise.all([
+    supabase.from("students").select("profile_completed_at").eq("profile_id", user.id).maybeSingle(),
     supabase
       .from("enrollments")
       .select("id, current_week, started_on, tracks(name), roadmap_modules(*)")
@@ -30,6 +32,9 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
+
+  // New students tell us about themselves before anything else.
+  if (me && !me.profile_completed_at) redirect("/profile");
 
   const { data: reviews } = enrollment
     ? await supabase

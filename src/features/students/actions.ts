@@ -10,7 +10,20 @@ import { createClient } from "@/lib/supabase/server";
 import { inviteUser } from "@/features/users/provisioning";
 import { uuid } from "@/lib/validation";
 
-import { createStudentSchema, studentUpdateSchema } from "./schemas";
+import { assessmentSchema, createStudentSchema, studentDetailsSchema, studentUpdateSchema } from "./schemas";
+
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** Invites the student to the portal and links the login. Caller must be an admin. */
+async function invitePortalUser(
+  supabase: Db,
+  student: { id: string; full_name: string; email: string },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const invited = await inviteUser({ email: student.email, fullName: student.full_name, role: "student" });
+  if (!invited.ok) return invited;
+  const { error } = await supabase.from("students").update({ profile_id: invited.userId }).eq("id", student.id);
+  return error ? { ok: false, message: "The login was created but could not be linked. Try again." } : { ok: true };
+}
 
 export async function createStudent(_prev: ActionState, formData: FormData): Promise<ActionState> {
   let id: string | undefined;
@@ -18,16 +31,22 @@ export async function createStudent(_prev: ActionState, formData: FormData): Pro
     await authorize("admin");
     const parsed = createStudentSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return validationError(parsed.error, formData);
+    const { send_invite: sendInvite, ...row } = parsed.data;
 
     const supabase = await createClient();
-    const { data, error } = await supabase.from("students").insert(parsed.data).select("id").single();
+    const { data, error } = await supabase.from("students").insert(row).select("id, full_name, email").single();
     if (error) return databaseError(error, formData);
+    id = data.id;
 
-    if (parsed.data.lead_id) {
-      await supabase.from("leads").update({ status: "converted" }).eq("id", parsed.data.lead_id);
+    if (row.lead_id) {
+      await supabase.from("leads").update({ status: "converted" }).eq("id", row.lead_id);
       revalidatePath("/leads");
     }
-    id = data.id;
+    if (sendInvite) {
+      const invited = await invitePortalUser(supabase, data);
+      // The student exists either way; the invite can be re-sent from their page.
+      if (!invited.ok) return success(`Student created, but the invitation failed: ${invited.message}`);
+    }
     return success("Student created.");
   }, formData);
 
@@ -60,6 +79,57 @@ export async function updateStudent(studentId: string, _prev: ActionState, formD
   return result;
 }
 
+/** The signed-in student updates their own basic details. */
+export async function updateMyProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  let firstCompletion = false;
+  const result = await runAction(async () => {
+    const user = await authorize("student");
+    const parsed = studentDetailsSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return validationError(parsed.error, formData);
+
+    const supabase = await createClient();
+    const { data: me, error: readError } = await supabase
+      .from("students")
+      .select("id, profile_completed_at")
+      .eq("profile_id", user.id)
+      .maybeSingle();
+    if (readError) return databaseError(readError, formData);
+    if (!me) return failure("Your student record was not found. Please contact SBS.", formData);
+
+    const { error } = await supabase.from("students").update(parsed.data).eq("id", me.id);
+    if (error) return databaseError(error, formData);
+    firstCompletion = !me.profile_completed_at;
+    return success("Profile saved.");
+  }, formData);
+
+  if (firstCompletion) {
+    revalidatePath("/", "layout");
+    redirect("/dashboard?welcome=1");
+  }
+  revalidatePath("/profile");
+  return result;
+}
+
+/** SBS's evaluation of the student: admins, or a reviewer assigned to them. */
+export async function saveAssessment(studentId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  return runAction(async () => {
+    await authorize("admin", "reviewer");
+    const id = uuid.parse(studentId);
+    const parsed = assessmentSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return validationError(parsed.error, formData);
+
+    const supabase = await createClient();
+    // RLS limits reviewers to students they review; zero rows means no access.
+    const { data, error } = await supabase.from("students").update(parsed.data).eq("id", id).select("id");
+    if (error) return databaseError(error, formData);
+    if (data.length === 0) return failure("You can assess only students you review.", formData);
+
+    revalidatePath(`/students/${id}`);
+    revalidatePath("/reviews", "layout");
+    return success("Assessment saved.");
+  }, formData);
+}
+
 /** Creates (or re-sends) a portal login for the student and links it. */
 export async function grantPortalAccess(studentId: string): Promise<ActionState> {
   return runAction(async () => {
@@ -75,13 +145,10 @@ export async function grantPortalAccess(studentId: string): Promise<ActionState>
     if (error) return databaseError(error);
     if (student.profile_id) return failure("This student already has portal access.");
 
-    const invited = await inviteUser({ email: student.email, fullName: student.full_name, role: "student" });
+    const invited = await invitePortalUser(supabase, student);
     if (!invited.ok) return failure(invited.message);
 
-    const { error: linkError } = await supabase.from("students").update({ profile_id: invited.userId }).eq("id", id);
-    if (linkError) return databaseError(linkError);
-
     revalidatePath(`/students/${id}`);
-    return success(`Invitation sent to ${student.email}.`);
+    return success(`Invitation sent to ${student.email}. They will fill in their profile when they first sign in.`);
   });
 }

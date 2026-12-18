@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { saveAssessment } from "@/features/students/actions";
+import { AssessmentForm } from "@/features/students/student-form";
 
 import { ActionButton } from "@/components/ui/action-button";
 import {
@@ -203,7 +205,6 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[id]">)
                   { label: "Past experience", value: student.past_experience },
                   { label: "Education", value: student.education },
                   { label: "Skills", value: student.skills.join(", ") || null },
-                  { label: "Orientation notes", value: student.assessment_notes },
                 ]}
               />
               <div className="flex flex-wrap gap-3 text-sm">
@@ -228,6 +229,13 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[id]">)
                   </a>
                 )}
               </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Our assessment" description="Shared with SBS, not shown to the student." />
+            <CardBody>
+              <AssessmentForm action={saveAssessment.bind(null, student.id)} student={student} />
             </CardBody>
           </Card>
 
