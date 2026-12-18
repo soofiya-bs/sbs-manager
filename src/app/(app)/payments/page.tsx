@@ -5,8 +5,10 @@ import { Pagination } from "@/components/ui/pagination";
 import { Card, EmptyState, PageHeader, StatCard, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { describePayment } from "@/features/payments/describe";
 import { parseSummary } from "@/features/dashboard/summary";
+import { parseMonth } from "@/features/payments/ledger-period";
+import { MoneyLedger, type LedgerFilter } from "@/features/payments/money-ledger";
 import { requireRole } from "@/lib/auth/dal";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayIst } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { pageRange, parsePage, totalPages } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
@@ -20,11 +22,23 @@ const STATUSES = Constants.public.Enums.payment_status;
 export default async function PaymentsPage({ searchParams }: PageProps<"/payments">) {
   await requireRole("admin");
   const params = await searchParams;
+  const page = parsePage(params.page);
+
+  if (params.view === "ledger") {
+    const filter: LedgerFilter = params.type === "credit" || params.type === "debit" ? params.type : "all";
+    return (
+      <>
+        <PageHeader title="Payments" description="Every rupee received (credited) and paid out (debited)." />
+        <ViewSwitch view="ledger" />
+        <MoneyLedger month={parseMonth(params.month, todayIst())} filter={filter} page={page} />
+      </>
+    );
+  }
+
   const status =
     typeof params.status === "string" && (STATUSES as readonly string[]).includes(params.status)
       ? (params.status as (typeof STATUSES)[number])
       : "pending";
-  const page = parsePage(params.page);
 
   const supabase = await createClient();
   const [{ data: payments, count, error }, { data: summary }] = await Promise.all([
@@ -47,6 +61,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
   return (
     <>
       <PageHeader title="Payments" description="Orientation and review fees from students." />
+      <ViewSwitch view="fees" />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Collected this month" value={formatINR(totals.collected_month_paise)} />
         <StatCard
@@ -109,5 +124,30 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
       </Card>
       <Pagination basePath="/payments" filters={{ status }} page={page} totalPages={totalPages(count)} />
     </>
+  );
+}
+
+/** Student fees, or the full credited / debited ledger. */
+function ViewSwitch({ view }: { view: "fees" | "ledger" }) {
+  const item = (value: "fees" | "ledger", href: string, label: string) => (
+    <Link
+      href={href}
+      aria-current={view === value ? "page" : undefined}
+      className={cn(
+        "rounded-full px-4 py-1.5 text-sm font-medium",
+        view === value ? "bg-navy-900 text-white shadow-sm" : "text-navy-900/70 hover:text-navy-900",
+      )}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <nav
+      aria-label="Payments view"
+      className="shadow-soft mb-6 inline-flex gap-1 rounded-full bg-white/85 p-1 ring-1 ring-white"
+    >
+      {item("fees", "/payments", "Student fees")}
+      {item("ledger", "/payments?view=ledger", "Credited & debited")}
+    </nav>
   );
 }
