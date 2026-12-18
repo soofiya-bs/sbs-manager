@@ -120,7 +120,7 @@ export default async function WorkLogsPage({ searchParams }: PageProps<"/work-lo
         <StatCard
           label="Hours this week"
           value={formatDuration(total)}
-          hint={isAdmin ? `${people} people logged time` : "Across all projects"}
+          hint={isAdmin ? `${people} ${people === 1 ? "person" : "people"} logged time` : "Across all projects"}
         />
         <StatCard label="Entries" value={logs.length} hint="Log entries this week" />
         <StatCard

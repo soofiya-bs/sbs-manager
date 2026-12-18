@@ -98,7 +98,9 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
               aria-current={v === view ? "page" : undefined}
               className={cn(
                 "rounded-full px-3 py-1 text-sm ring-1 ring-inset",
-                v === view ? "bg-navy-900 ring-navy-900 text-white" : "ring-line hover:bg-brand-50 bg-white",
+                v === view
+                  ? "bg-tile-sky text-navy-900 ring-brand-200 font-semibold"
+                  : "text-ink ring-line hover:bg-tile-sky/50 bg-white",
               )}
             >
               {VIEWS[v]}

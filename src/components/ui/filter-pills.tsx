@@ -18,12 +18,16 @@ export function FilterPills({
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "rounded-full px-3 py-1 text-sm ring-1 ring-inset",
-            item.active ? "bg-navy-900 ring-navy-900 text-white" : "ring-line hover:bg-brand-50 bg-white",
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ring-1 transition-colors ring-inset",
+            item.active
+              ? "bg-tile-sky text-navy-900 ring-brand-200 font-semibold"
+              : "ring-line text-ink hover:bg-tile-sky/50 bg-white",
           )}
         >
           {item.label}
-          {item.count ? ` (${item.count})` : ""}
+          {item.count ? (
+            <span className="text-navy-900 rounded-full bg-white/80 px-1.5 text-xs font-semibold">{item.count}</span>
+          ) : null}
         </Link>
       ))}
     </nav>

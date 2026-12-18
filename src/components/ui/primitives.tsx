@@ -65,10 +65,11 @@ export function PageHeader({
 type Tone = "blue" | "green" | "amber" | "red" | "slate";
 
 const tones: Record<Tone, string> = {
-  blue: "bg-brand-100/70 text-brand-800 ring-brand-200/60",
+  // Blue and red share the dashboard's pastel tile colours.
+  blue: "bg-tile-sky text-brand-800 ring-brand-200/60",
   green: "bg-emerald-100/70 text-emerald-800 ring-emerald-200/60",
   amber: "bg-amber-100/70 text-amber-800 ring-amber-200/60",
-  red: "bg-rose-100/80 text-rose-800 ring-rose-200/60",
+  red: "bg-tile-rose text-rose-800 ring-rose-200/60",
   slate: "bg-slate-100 text-slate-700 ring-slate-200/70",
 };
 
@@ -162,19 +163,22 @@ export function EmptyState({
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
     <div className="overflow-x-auto px-2 pb-2">
-      <table className={cn("w-full text-left text-sm", className)} {...props} />
+      <table
+        className={cn(
+          // Pastel header band (rounded at both ends) and a soft row hover, as on the dashboard.
+          "w-full text-left text-sm",
+          "[&_thead_th]:bg-brand-50/80 [&_thead_th:first-child]:rounded-l-xl [&_thead_th:last-child]:rounded-r-xl",
+          "[&_tbody_tr:hover]:bg-brand-50/60 [&_tbody_tr]:transition-colors",
+          className,
+        )}
+        {...props}
+      />
     </div>
   );
 }
 
 export function Th({ className, ...props }: ComponentProps<"th">) {
-  return (
-    <th
-      scope="col"
-      className={cn("border-line text-muted border-b px-4 py-3 text-xs font-medium", className)}
-      {...props}
-    />
-  );
+  return <th scope="col" className={cn("text-navy-900/70 px-4 py-3 text-xs font-semibold", className)} {...props} />;
 }
 
 export function Td({ className, ...props }: ComponentProps<"td">) {
@@ -194,13 +198,16 @@ export function DescriptionList({ items }: { items: { label: string; value: Reac
   );
 }
 
-const statBars: Record<Tone, string> = {
-  blue: "bg-brand-300",
-  green: "bg-emerald-300",
-  amber: "bg-amber-300",
-  red: "bg-rose-300",
-  slate: "bg-slate-300",
+/**
+ * Stat cards take the dashboard's pastel tile fills. Cards that need attention
+ * are rose; the rest cycle sky -> cyan -> indigo by position, so neighbours
+ * always differ and a row reads like the dashboard summary.
+ */
+const statFills: Partial<Record<Tone, string>> = {
+  red: "bg-tile-rose",
+  amber: "bg-tile-rose",
 };
+const cycledFill = "[&:nth-child(3n+1)]:bg-tile-sky [&:nth-child(3n+2)]:bg-tile-cyan [&:nth-child(3n)]:bg-tile-indigo";
 
 export function StatCard({
   label,
@@ -214,13 +221,17 @@ export function StatCard({
   tone?: Tone;
 }) {
   return (
-    <Card className="p-5">
-      <p className="text-muted text-sm">{label}</p>
-      <p className={cn("mt-1.5 text-2xl font-semibold tracking-tight", tone === "red" ? "text-danger" : "text-ink")}>
+    <Card className={cn("p-5 ring-white/60", statFills[tone] ?? cycledFill)}>
+      <p className="text-navy-900/70 text-sm font-medium">{label}</p>
+      <p
+        className={cn(
+          "mt-1.5 text-2xl font-semibold tracking-tight",
+          tone === "red" ? "text-rose-700" : "text-navy-900",
+        )}
+      >
         {value}
       </p>
-      {hint && <p className="text-muted mt-0.5 text-xs">{hint}</p>}
-      <span className={cn("mt-4 block h-1.5 rounded-full", statBars[tone])} aria-hidden />
+      {hint && <p className="text-navy-900/60 mt-0.5 text-xs">{hint}</p>}
     </Card>
   );
 }

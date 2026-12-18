@@ -58,7 +58,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               aria-current={p === range.preset ? "page" : undefined}
               className={cn(
                 "rounded-full px-3 py-1 text-sm ring-1 ring-inset",
-                p === range.preset ? "bg-navy-900 ring-navy-900 text-white" : "ring-line hover:bg-brand-50 bg-white",
+                p === range.preset
+                  ? "bg-tile-sky text-navy-900 ring-brand-200 font-semibold"
+                  : "text-ink ring-line hover:bg-tile-sky/50 bg-white",
               )}
             >
               {RANGE_PRESETS[p]}
