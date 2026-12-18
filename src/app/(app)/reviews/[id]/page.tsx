@@ -20,7 +20,8 @@ import { ReviewForm, ScorecardForm } from "@/features/mentorship/forms";
 import { ResourceList } from "@/features/mentorship/resource-list";
 import { ScorecardView } from "@/features/mentorship/scorecard-view";
 import { listReviewerOptions } from "@/features/reviewers/queries";
-import { requireReviewerAccess } from "@/lib/auth/dal";
+import { StudentReviewView } from "@/features/mentorship/student-review-view";
+import { requireReviewerAccess, requireUser } from "@/lib/auth/dal";
 import { formatDateTime, startsMoreThan } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -30,8 +31,12 @@ import { uuid } from "@/lib/validation";
 export const metadata: Metadata = { title: "Review" };
 
 export default async function ReviewPage({ params }: PageProps<"/reviews/[id]">) {
-  const user = await requireReviewerAccess();
   const { id } = await params;
+  if ((await requireUser()).role === "student") {
+    if (!uuid.safeParse(id).success) notFound();
+    return <StudentReviewView reviewId={id} />;
+  }
+  const user = await requireReviewerAccess();
   if (!uuid.safeParse(id).success) notFound();
 
   const supabase = await createClient();
@@ -104,6 +109,32 @@ export default async function ReviewPage({ params }: PageProps<"/reviews/[id]">)
                     <span className="whitespace-pre-line">{roadmapModule.deliverables}</span>
                   </p>
                 )}
+                <div className="bg-brand-50/60 rounded-2xl p-4">
+                  <p className="text-ink flex flex-wrap items-center gap-2 font-medium">
+                    Student&apos;s submission
+                    {roadmapModule.student_done_at && <Badge tone="green">Marked done</Badge>}
+                  </p>
+                  {safeHref(roadmapModule.submission_url) ? (
+                    <>
+                      <a
+                        href={safeHref(roadmapModule.submission_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand-700 block truncate hover:underline"
+                      >
+                        {roadmapModule.submission_url}
+                      </a>
+                      {roadmapModule.submitted_at && (
+                        <p className="text-muted text-xs">Shared {formatDateTime(roadmapModule.submitted_at)}</p>
+                      )}
+                      {roadmapModule.submission_note && (
+                        <p className="mt-2 whitespace-pre-line">{roadmapModule.submission_note}</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-muted">No link shared yet.</p>
+                  )}
+                </div>
               </CardBody>
             </Card>
           )}

@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { Pagination } from "@/components/ui/pagination";
 import { Card, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
-import { requireReviewerAccess } from "@/lib/auth/dal";
+import { StudentReviewList } from "@/features/mentorship/student-review-view";
+import { requireReviewerAccess, requireUser } from "@/lib/auth/dal";
 import { formatDateTime } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { pageRange, parsePage, totalPages } from "@/lib/pagination";
@@ -21,6 +22,7 @@ const VIEWS = {
 type View = keyof typeof VIEWS;
 
 export default async function ReviewsPage({ searchParams }: PageProps<"/reviews">) {
+  if ((await requireUser()).role === "student") return <StudentReviewList />;
   const user = await requireReviewerAccess();
   const params = await searchParams;
   const view: View = typeof params.view === "string" && params.view in VIEWS ? (params.view as View) : "upcoming";

@@ -279,6 +279,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"data": NonNullable<Json>,"email_attempts": number,"email_error": string | null,"email_status": Database["public"]['Enums']["email_status"],"emailed_at": string | null,"href": string | null,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"next_attempt_at": string,"read_at": string | null,"recipient_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"email_attempts"?: number,"email_error"?: string | null,"email_status"?: Database["public"]['Enums']["email_status"],"emailed_at"?: string | null,"href"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"next_attempt_at"?: string,"read_at"?: string | null,"recipient_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"email_attempts"?: number,"email_error"?: string | null,"email_status"?: Database["public"]['Enums']["email_status"],"emailed_at"?: string | null,"href"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"next_attempt_at"?: string,"read_at"?: string | null,"recipient_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"orientations": {
                   Row: {
                     "completed_at": string | null,"conducted_by": string | null,"created_at": string,"created_by": string | null,"fee_paise": number,"id": string,"meeting_url": string | null,"notes": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["session_status"],"student_id": string,"updated_at": string
@@ -313,14 +333,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"description": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"notes": string | null,"orientation_id": string | null,"paid_at": string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"receipt_number": string | null,"recorded_by": string | null,"review_id": string | null,"status": Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref": string | null,"updated_at": string
+                    "amount_paise": number,"created_at": string,"description": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"notes": string | null,"orientation_id": string | null,"paid_at": string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"razorpay_order_id": string | null,"razorpay_payment_id": string | null,"receipt_number": string | null,"recorded_by": string | null,"review_id": string | null,"status": Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref"?: string | null,"updated_at"?: string
+                    "amount_paise": number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose": Database["public"]['Enums']["payment_purpose"],"razorpay_order_id"?: string | null,"razorpay_payment_id"?: string | null,"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id": string,"transaction_ref"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose"?: Database["public"]['Enums']["payment_purpose"],"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id"?: string,"transaction_ref"?: string | null,"updated_at"?: string
+                    "amount_paise"?: number,"created_at"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"notes"?: string | null,"orientation_id"?: string | null,"paid_at"?: string | null,"purpose"?: Database["public"]['Enums']["payment_purpose"],"razorpay_order_id"?: string | null,"razorpay_payment_id"?: string | null,"receipt_number"?: string | null,"recorded_by"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"student_id"?: string,"transaction_ref"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -547,14 +567,14 @@ isOneToOne: true
                   ]
                 },"reviews": {
                   Row: {
-                    "attempt": number,"completed_at": string | null,"created_at": string,"created_by": string | null,"duration_minutes": number,"enrollment_id": string,"id": string,"meeting_url": string | null,"module_id": string | null,"outcome": Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reviewer_id": string,"scheduled_at": string,"status": Database["public"]['Enums']["session_status"],"updated_at": string,"week_number": number
+                    "attempt": number,"completed_at": string | null,"created_at": string,"created_by": string | null,"duration_minutes": number,"enrollment_id": string,"id": string,"meeting_url": string | null,"module_id": string | null,"outcome": Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reminder_sent_at": string | null,"reviewer_id": string,"scheduled_at": string,"status": Database["public"]['Enums']["session_status"],"updated_at": string,"week_number": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id": string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reviewer_id": string,"scheduled_at": string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number": number
+                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id": string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise": number,"reminder_sent_at"?: string | null,"reviewer_id": string,"scheduled_at": string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number": number
                   }
                   Update: {
-                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id"?: string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise"?: number,"reviewer_id"?: string,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number"?: number
+                    "attempt"?: number,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"enrollment_id"?: string,"id"?: string,"meeting_url"?: string | null,"module_id"?: string | null,"outcome"?: Database["public"]['Enums']["review_outcome"] | null,"price_paise"?: number,"reminder_sent_at"?: string | null,"reviewer_id"?: string,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"updated_at"?: string,"week_number"?: number
                   }
                   Relationships: [
                     {
@@ -585,14 +605,14 @@ isOneToOne: false
                   ]
                 },"roadmap_modules": {
                   Row: {
-                    "created_at": string,"deliverables": string | null,"enrollment_id": string,"id": string,"objectives": string | null,"resources": NonNullable<Json>,"status": Database["public"]['Enums']["module_status"],"title": string,"updated_at": string,"week_number": number
+                    "created_at": string,"deliverables": string | null,"enrollment_id": string,"id": string,"objectives": string | null,"resources": NonNullable<Json>,"status": Database["public"]['Enums']["module_status"],"student_done_at": string | null,"submission_note": string | null,"submission_url": string | null,"submitted_at": string | null,"title": string,"updated_at": string,"week_number": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id": string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"title": string,"updated_at"?: string,"week_number": number
+                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id": string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"student_done_at"?: string | null,"submission_note"?: string | null,"submission_url"?: string | null,"submitted_at"?: string | null,"title": string,"updated_at"?: string,"week_number": number
                   }
                   Update: {
-                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id"?: string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"title"?: string,"updated_at"?: string,"week_number"?: number
+                    "created_at"?: string,"deliverables"?: string | null,"enrollment_id"?: string,"id"?: string,"objectives"?: string | null,"resources"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["module_status"],"student_done_at"?: string | null,"submission_note"?: string | null,"submission_url"?: string | null,"submitted_at"?: string | null,"title"?: string,"updated_at"?: string,"week_number"?: number
                   }
                   Relationships: [
                     {
@@ -725,17 +745,37 @@ isOneToOne: false
 "admin_update_profile":
 { Args: { "p_is_active": boolean,"p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
+"attach_razorpay_order":
+{ Args: { "p_order_id": string,"p_payment_id": string }; Returns: undefined
+                           },
+"calendar_event":
+{ Args: { "p_method": string,"p_minutes": number,"p_start": string,"p_title": string,"p_uid": string,"p_url": string }; Returns: Json
+                           },
 "can_see_client":
 { Args: { "p_client_id": string }; Returns: boolean
                            },
+"claim_notification_emails":
+{ Args: { "p_limit"?: number }; Returns: {
+              "body": string,"data": Json,"email": string,"full_name": string,"href": string,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"title": string
+            }[]
+                           },
+"complete_notification_email":
+{ Args: { "p_error"?: string,"p_id": string,"p_ok": boolean }; Returns: undefined
+                           },
 "complete_orientation":
 { Args: { "p_level": Database["public"]['Enums']["skill_level"],"p_notes": string,"p_orientation_id": string }; Returns: undefined
+                           },
+"confirm_razorpay_payment":
+{ Args: { "p_amount_paise": number,"p_order_id": string,"p_razorpay_payment_id": string }; Returns: string
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
 "current_student_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"enqueue_review_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "enroll_student":
 { Args: { "p_fresher_override": boolean,"p_override_reason": string,"p_student_id": string,"p_track_id": string }; Returns: string
@@ -749,8 +789,14 @@ isOneToOne: false
 "is_project_member":
 { Args: { "p_project_id": string }; Returns: boolean
                            },
+"ist_label":
+{ Args: { "p_at": string }; Returns: string
+                           },
 "ist_today":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"notify":
+{ Args: { "p_body": string,"p_data"?: Json,"p_href": string,"p_kind": Database["public"]['Enums']["notification_kind"],"p_recipient": string,"p_title": string }; Returns: undefined
                            },
 "record_reviewer_payout":
 { Args: { "p_earning_ids": (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_notes": string,"p_paid_on": string,"p_reference": string,"p_reviewer_id": string }; Returns: string
@@ -772,12 +818,15 @@ isOneToOne: false
 "student_owns_enrollment":
 { Args: { "p_enrollment_id": string }; Returns: boolean
                            },
+"submit_module_progress":
+{ Args: { "p_done": boolean,"p_module_id": string,"p_note": string,"p_url": string }; Returns: undefined
+                           },
 "submit_review_scorecard":
 { Args: { "p_communication": number,"p_concept_clarity": number,"p_implementation": number,"p_improvements": string,"p_outcome": Database["public"]['Enums']["review_outcome"],"p_problem_solving": number,"p_review_id": string,"p_strengths": string,"p_summary": string,"p_visible_to_student": boolean }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "admin"|"reviewer"|"employee"|"student","billing_status": "due"|"received"|"cancelled","employment_type": "freelancer"|"part_time"|"full_time","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","leave_status": "pending"|"approved"|"rejected"|"cancelled","leave_type": "casual"|"sick"|"unpaid"|"other","milestone_status": "planned"|"in_progress"|"completed","module_status": "not_started"|"in_progress"|"completed"|"repeat","pay_type": "hourly"|"monthly"|"per_project","payment_method": "upi"|"bank_transfer"|"cash"|"other","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","project_service": "web_development"|"software_development"|"ai_application"|"custom_agent"|"other","project_status": "proposed"|"active"|"on_hold"|"completed"|"cancelled","review_outcome": "pass"|"repeat","reviewer_slot": "early_morning"|"daytime"|"evening"|"night","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"review"|"done"
+            "app_role": "admin"|"reviewer"|"employee"|"student","billing_status": "due"|"received"|"cancelled","email_status": "pending"|"sending"|"sent"|"failed"|"skipped","employment_type": "freelancer"|"part_time"|"full_time","enrollment_status": "active"|"switched"|"completed"|"dropped","expense_status": "pending"|"approved"|"rejected"|"reimbursed"|"paid","lead_status": "new"|"contacted"|"orientation_booked"|"converted"|"lost","leave_status": "pending"|"approved"|"rejected"|"cancelled","leave_type": "casual"|"sick"|"unpaid"|"other","milestone_status": "planned"|"in_progress"|"completed","module_status": "not_started"|"in_progress"|"completed"|"repeat","notification_kind": "review_scheduled"|"review_updated"|"review_cancelled"|"review_reminder"|"feedback_published"|"orientation_scheduled"|"orientation_updated"|"orientation_cancelled"|"payment_due"|"payment_received"|"claim_decided"|"claim_reimbursed"|"leave_decided"|"task_assigned"|"work_submitted","pay_type": "hourly"|"monthly"|"per_project","payment_method": "upi"|"bank_transfer"|"cash"|"other"|"razorpay","payment_purpose": "orientation"|"review"|"other","payment_status": "pending"|"paid"|"cancelled"|"refunded","project_service": "web_development"|"software_development"|"ai_application"|"custom_agent"|"other","project_status": "proposed"|"active"|"on_hold"|"completed"|"cancelled","review_outcome": "pass"|"repeat","reviewer_slot": "early_morning"|"daytime"|"evening"|"night","session_status": "scheduled"|"completed"|"cancelled"|"no_show","skill_level": "beginner"|"intermediate"|"advanced","student_status": "orientation_pending"|"active"|"paused"|"completed"|"dropped","task_priority": "low"|"medium"|"high"|"urgent","task_status": "todo"|"in_progress"|"review"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -897,7 +946,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["admin", "reviewer", "employee", "student"],"billing_status": ["due", "received", "cancelled"],"employment_type": ["freelancer", "part_time", "full_time"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"leave_type": ["casual", "sick", "unpaid", "other"],"milestone_status": ["planned", "in_progress", "completed"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"pay_type": ["hourly", "monthly", "per_project"],"payment_method": ["upi", "bank_transfer", "cash", "other"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"project_service": ["web_development", "software_development", "ai_application", "custom_agent", "other"],"project_status": ["proposed", "active", "on_hold", "completed", "cancelled"],"review_outcome": ["pass", "repeat"],"reviewer_slot": ["early_morning", "daytime", "evening", "night"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["todo", "in_progress", "review", "done"]
+            "app_role": ["admin", "reviewer", "employee", "student"],"billing_status": ["due", "received", "cancelled"],"email_status": ["pending", "sending", "sent", "failed", "skipped"],"employment_type": ["freelancer", "part_time", "full_time"],"enrollment_status": ["active", "switched", "completed", "dropped"],"expense_status": ["pending", "approved", "rejected", "reimbursed", "paid"],"lead_status": ["new", "contacted", "orientation_booked", "converted", "lost"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"leave_type": ["casual", "sick", "unpaid", "other"],"milestone_status": ["planned", "in_progress", "completed"],"module_status": ["not_started", "in_progress", "completed", "repeat"],"notification_kind": ["review_scheduled", "review_updated", "review_cancelled", "review_reminder", "feedback_published", "orientation_scheduled", "orientation_updated", "orientation_cancelled", "payment_due", "payment_received", "claim_decided", "claim_reimbursed", "leave_decided", "task_assigned", "work_submitted"],"pay_type": ["hourly", "monthly", "per_project"],"payment_method": ["upi", "bank_transfer", "cash", "other", "razorpay"],"payment_purpose": ["orientation", "review", "other"],"payment_status": ["pending", "paid", "cancelled", "refunded"],"project_service": ["web_development", "software_development", "ai_application", "custom_agent", "other"],"project_status": ["proposed", "active", "on_hold", "completed", "cancelled"],"review_outcome": ["pass", "repeat"],"reviewer_slot": ["early_morning", "daytime", "evening", "night"],"session_status": ["scheduled", "completed", "cancelled", "no_show"],"skill_level": ["beginner", "intermediate", "advanced"],"student_status": ["orientation_pending", "active", "paused", "completed", "dropped"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["todo", "in_progress", "review", "done"]
           }
         }
 } as const

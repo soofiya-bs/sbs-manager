@@ -7,11 +7,12 @@ import type { ActionState } from "@/lib/action-state";
 import { databaseError, runAction, success, validationError } from "@/lib/actions";
 import { authorize } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { Constants } from "@/lib/supabase/database.types";
 import { isoDate, optionalText, uuid } from "@/lib/validation";
 
+import { MANUAL_PAYMENT_METHODS } from "./describe";
+
 const recordSchema = z.object({
-  method: z.enum(Constants.public.Enums.payment_method, { error: "Choose how it was paid." }),
+  method: z.enum(MANUAL_PAYMENT_METHODS, { error: "Choose how it was paid." }),
   transaction_ref: optionalText(100),
   paid_on: isoDate,
   notes: optionalText(2000),

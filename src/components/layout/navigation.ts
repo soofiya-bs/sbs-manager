@@ -105,6 +105,7 @@ export function navigationFor(user: CurrentUser): NavGroup[] {
         {
           items: [
             { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+            { href: "/reviews", label: "My reviews", icon: "reviews" },
             { href: "/profile", label: "My profile", icon: "profile" },
           ],
         },

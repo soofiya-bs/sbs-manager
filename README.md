@@ -4,12 +4,12 @@ Internal operations tool for SBS — a remote-first company offering personalise
 
 ## Scope
 
-| Phase | Area                                                                                                                                                                                                                                      | Status  |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1     | **Mentorship core** — leads, student profiles, orientation & assessed level, custom weekly roadmaps, paid weekly reviews with scorecards, UPI payment collection, PDF receipts, reviewer earnings & payouts, role-based dashboards        | ✅      |
-| 2     | **Finance** — company expenses, employee expense claims with receipt uploads and approval, income vs. expense reports with CSV export                                                                                                     | ✅      |
-| 3     | **People & projects** — employees (freelance / part-time / full-time) with pay and UPI, daily work logs, leave approvals, clients, projects with milestones and client billing, Kanban task boards, client visits linked to travel claims | ✅      |
-| 4     | Student portal enhancements, email notifications, Razorpay UPI, Google Calendar                                                                                                                                                           | Planned |
+| Phase | Area                                                                                                                                                                                                                                                                     | Status |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1     | **Mentorship core** — leads, student profiles, orientation & assessed level, custom weekly roadmaps, paid weekly reviews with scorecards, UPI payment collection, PDF receipts, reviewer earnings & payouts, role-based dashboards                                       | ✅     |
+| 2     | **Finance** — company expenses, employee expense claims with receipt uploads and approval, income vs. expense reports with CSV export                                                                                                                                    | ✅     |
+| 3     | **People & projects** — employees (freelance / part-time / full-time) with pay and UPI, daily work logs, leave approvals, clients, projects with milestones and client billing, Kanban task boards, client visits linked to travel claims                                | ✅     |
+| 4     | **Student portal & notifications** — in-app notifications for every role, matching emails (Google Workspace SMTP), calendar invites for reviews and orientations, Razorpay online payments with automatic receipts, weekly progress and work links, review details pages | ✅     |
 
 ### Mentorship rules encoded in the system
 
@@ -36,6 +36,14 @@ Internal operations tool for SBS — a remote-first company offering personalise
 - Leave starts **pending**; an admin approves or rejects it (a rejection needs a reason). Overlapping requests are refused. Employees can cancel pending leave or approved leave that has not started.
 - A received client payment is locked (amount and date) and counts as **project income** in the finance report on the date received.
 - Client visits are recorded by the person who went; a travel claim can be linked only to the claimant's own visit.
+
+### Notifications & payment rules encoded in the system
+
+- Notifications are written by **database triggers** on reviews, orientations, scorecards, payments, claims, leave and tasks, so no code path can forget one and users cannot forge them. Each row is both the in-app notice and an email job (outbox).
+- Emails are sent right after the request that caused them, and a scheduled job (`/api/cron/notifications`) retries failures with back-off (up to 5 attempts) and queues **review reminders** the day before. Inactive accounts are not emailed.
+- Scheduling, moving, reassigning or cancelling a review or orientation emails a **calendar invite** (.ics) that adds, updates or removes the event in Google Calendar, Outlook or Apple Calendar.
+- **Razorpay**: the amount always comes from the database. A payment is marked paid only after the Checkout signature (HMAC) is verified and Razorpay confirms it was captured, or from a signed webhook. Confirmation is idempotent; a second payment for an already-settled fee is not recorded and alerts the admins. Only Razorpay can set the _Razorpay_ method; staff record UPI, bank and cash by hand.
+- Students mark roadmap weeks done and share an `https://` link to their work; the reviewer of that week is notified.
 
 ## Architecture
 
@@ -78,7 +86,7 @@ npm run create-admin -- you@example.com "Your Name"   # prints a one-time set-pa
 npm run dev                        # http://localhost:3000
 ```
 
-Local emails (invitations, password resets) are visible in Mailpit at http://127.0.0.1:54324.
+Local emails (invitations, password resets, notifications with calendar invites) are visible in Mailpit at http://127.0.0.1:54324; the app sends to its SMTP port 54325.
 
 ### Scripts
 
@@ -96,6 +104,9 @@ Local emails (invitations, password resets) are visible in Mailpit at http://127
 1. Create a Supabase project; run `npx supabase link` and `npx supabase db push`.
 2. In Supabase Auth settings: **disable sign-ups**, set the Site URL, add `<site>/auth/callback` and `<site>/auth/confirm` as redirect URLs, and use the templates in `supabase/templates/` for Invite and Reset Password emails.
 3. Deploy to Vercel with the variables from `.env.example`.
+   - **Email**: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER` = the Workspace mailbox, `SMTP_PASSWORD` = an [app password](https://support.google.com/accounts/answer/185833), `MAIL_FROM` = `SBS <that mailbox>`.
+   - **Razorpay**: API key id and secret from the dashboard, and a webhook to `<site>/api/razorpay/webhook` for `payment.captured` and `order.paid` with `RAZORPAY_WEBHOOK_SECRET`. Test with `rzp_test_` keys first.
+   - **Scheduled job**: call `GET <site>/api/cron/notifications` with `Authorization: Bearer <CRON_SECRET>` every 5–15 minutes: a Vercel Cron job in `vercel.json` (Vercel sends this header from `CRON_SECRET`) or any external scheduler.
 4. Run `npm run create-admin` against production to create the first administrator.
 
 Google sign-in: create OAuth credentials, enable the Google provider in Supabase, and set `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`. Only invited emails can sign in.

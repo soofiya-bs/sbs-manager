@@ -191,7 +191,7 @@ export function DescriptionList({ items }: { items: { label: string; value: Reac
       {items.map((item) => (
         <div key={item.label}>
           <dt className="text-muted text-xs font-medium">{item.label}</dt>
-          <dd className="text-ink mt-1 text-sm whitespace-pre-line">{item.value ?? "—"}</dd>
+          <dd className="text-ink mt-1 text-sm [overflow-wrap:anywhere] whitespace-pre-line">{item.value ?? "—"}</dd>
         </div>
       ))}
     </dl>

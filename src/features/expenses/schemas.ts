@@ -4,6 +4,8 @@ import { todayIst } from "@/lib/dates";
 import { Constants } from "@/lib/supabase/database.types";
 import { isoDate, optionalText, requiredText, rupees, uuid } from "@/lib/validation";
 
+import { MANUAL_PAYMENT_METHODS } from "../payments/describe";
+
 export const EXPENSE_STATUSES = Constants.public.Enums.expense_status;
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 
@@ -14,7 +16,7 @@ export const expenseSchema = z.object({
   amount_paise: rupees({ min: 1 }),
   spent_on: isoDate.refine((d) => d <= todayIst(), { error: "The date cannot be in the future." }),
   payment_method: z
-    .union([z.enum(Constants.public.Enums.payment_method), z.literal("")])
+    .union([z.enum(MANUAL_PAYMENT_METHODS), z.literal("")])
     .optional()
     .transform((v) => (v ? v : null)),
   notes: optionalText(2000),

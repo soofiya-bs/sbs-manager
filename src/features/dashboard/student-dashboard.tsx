@@ -1,4 +1,5 @@
 import { CalendarClock, Video } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { buttonClasses } from "@/components/ui/button";
@@ -9,8 +10,10 @@ import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { safeHref } from "@/lib/utils";
 
+import { saveWeekProgress } from "../mentorship/progress-actions";
 import { ResourceList } from "../mentorship/resource-list";
 import { ScorecardView } from "../mentorship/scorecard-view";
+import { WeekProgressForm } from "../mentorship/week-progress-form";
 import { describePayment } from "../payments/describe";
 import { ProfileHero, updatedLabel } from "./profile-hero";
 import { Timeline } from "./timeline";
@@ -80,7 +83,7 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
 
   const paymentsCard = (
     <Card id="payments">
-      <CardHeader title="Payments" description="Download a receipt for any paid item" />
+      <CardHeader title="Payments" description="Pay online and download receipts" />
       {(payments ?? []).length === 0 ? (
         <EmptyState title="No payments yet" />
       ) : (
@@ -90,14 +93,18 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
               key={p.id}
               className="ring-line/60 flex items-center justify-between gap-2 rounded-2xl bg-white/70 px-4 py-3 text-sm ring-1"
             >
-              <div className="min-w-0">
+              <Link href={`/payments/${p.id}`} className="min-w-0 hover:underline">
                 <p className="text-ink truncate font-medium">{describePayment(p)}</p>
                 <p className="text-muted text-xs">{formatINR(p.amount_paise)}</p>
-              </div>
+              </Link>
               {p.status === "paid" ? (
                 <a href={`/api/receipts/${p.id}`} className={buttonClasses("secondary", "sm")}>
                   Receipt
                 </a>
+              ) : p.status === "pending" ? (
+                <Link href={`/payments/${p.id}`} className={buttonClasses("primary", "sm")}>
+                  Pay now
+                </Link>
               ) : (
                 <StatusBadge status={p.status} />
               )}
@@ -179,6 +186,22 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
                         {m.deliverables}
                       </p>
                     )}
+                    {safeHref(m.submission_url) && (
+                      <p className="mt-2 truncate text-sm">
+                        <span className="text-ink font-medium">Your work: </span>
+                        <a
+                          href={safeHref(m.submission_url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand-700 hover:underline"
+                        >
+                          {m.submission_url}
+                        </a>
+                      </p>
+                    )}
+                    {m.week_number <= enrollment.current_week && m.status !== "completed" && (
+                      <WeekProgressForm moduleId={m.id} progress={m} action={saveWeekProgress.bind(null, m.id)} />
+                    )}
                   </li>
                 ))}
               </ol>
@@ -195,11 +218,11 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
               return (
                 <div key={r.id} className="ring-line/60 rounded-2xl bg-white/70 p-4 ring-1">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-ink text-sm font-semibold">
+                    <Link href={`/reviews/${r.id}`} className="text-ink text-sm font-semibold hover:underline">
                       Week {r.week_number}
                       {r.attempt > 1 ? ` · attempt ${r.attempt}` : ""}
                       <span className="text-muted font-normal"> · {formatDate(r.scheduled_at)}</span>
-                    </p>
+                    </Link>
                     {r.outcome && <StatusBadge status={r.outcome} />}
                   </div>
                   {sc ? <ScorecardView scorecard={sc} /> : <p className="text-muted text-sm">Feedback not shared.</p>}
@@ -228,17 +251,24 @@ export async function StudentDashboard({ user }: { user: CurrentUser }) {
                 tag: "Scheduled",
                 tagTone: "blue" as const,
                 at: r.scheduled_at,
-                footer: meeting ? (
-                  <a
-                    href={meeting}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClasses("primary", "sm", "w-full")}
-                  >
-                    <Video className="size-4" aria-hidden />
-                    Join meeting
-                  </a>
-                ) : undefined,
+                footer: (
+                  <div className="flex gap-2">
+                    {meeting && (
+                      <a
+                        href={meeting}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonClasses("primary", "sm", "flex-1")}
+                      >
+                        <Video className="size-4" aria-hidden />
+                        Join
+                      </a>
+                    )}
+                    <Link href={`/reviews/${r.id}`} className={buttonClasses("secondary", "sm", "flex-1")}>
+                      Details
+                    </Link>
+                  </div>
+                ),
               };
             })}
           />

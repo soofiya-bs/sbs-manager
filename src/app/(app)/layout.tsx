@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ROLE_LABELS } from "@/lib/auth/role-labels";
 
 import { navigationFor } from "@/components/layout/navigation";
+import { NotificationBell } from "@/features/notifications/bell";
+import { unreadNotificationCount } from "@/features/notifications/queries";
 import { MobileNav, SidebarNav } from "@/components/layout/sidebar";
 import { LinkButton } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/primitives";
@@ -30,6 +32,7 @@ function Logo() {
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
+  const unread = await unreadNotificationCount();
   const groups = navigationFor(user);
   const isAdmin = user.role === "admin";
 
@@ -103,6 +106,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <CalendarDays className="text-muted size-4" aria-hidden />
               {todayLabel()}
             </span>
+            <NotificationBell initialCount={unread} />
             {isAdmin && (
               <LinkButton href="/students/new" className="hidden sm:inline-flex">
                 New student

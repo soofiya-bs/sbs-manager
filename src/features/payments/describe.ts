@@ -11,3 +11,12 @@ export function describePayment(p: PaymentLike) {
   }
   return p.description ?? "Payment";
 }
+
+/** Methods a person can record by hand. Razorpay is set only by a verified gateway confirmation. */
+export const MANUAL_PAYMENT_METHODS = ["upi", "bank_transfer", "cash", "other"] as const;
+
+export function paymentMethodLabel(method: string) {
+  if (method === "upi") return "UPI";
+  if (method === "razorpay") return "Razorpay (online)";
+  return method.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}

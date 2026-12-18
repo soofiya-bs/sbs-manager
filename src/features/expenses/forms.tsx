@@ -6,8 +6,10 @@ import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from "@/com
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { paiseToRupeesInput } from "@/lib/money";
 import { RECEIPT_ACCEPT } from "@/lib/receipt-file";
-import { Constants, type Tables } from "@/lib/supabase/database.types";
+import type { Tables } from "@/lib/supabase/database.types";
 import { cn, humanize } from "@/lib/utils";
+
+import { MANUAL_PAYMENT_METHODS } from "../payments/describe";
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 type Category = Pick<Tables<"expense_categories">, "id" | "name" | "is_active">;
@@ -104,7 +106,7 @@ export function ExpenseForm({
           {(p) => (
             <Select {...p} defaultValue={p.defaultValue ?? expense?.payment_method ?? ""}>
               <option value="">Not specified</option>
-              {Constants.public.Enums.payment_method.map((m) => (
+              {MANUAL_PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m === "upi" ? "UPI" : humanize(m)}
                 </option>

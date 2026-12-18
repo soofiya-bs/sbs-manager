@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import QRCode from "qrcode";
 
 import { ActionButton } from "@/components/ui/action-button";
 import { buttonClasses } from "@/components/ui/button";
@@ -15,23 +14,24 @@ import {
   StatusBadge,
 } from "@/components/ui/primitives";
 import { setPaymentStatus, recordPayment } from "@/features/payments/actions";
-import { describePayment } from "@/features/payments/describe";
+import { describePayment, paymentMethodLabel } from "@/features/payments/describe";
 import { RecordPaymentForm } from "@/features/payments/record-payment-form";
+import { StudentPaymentView } from "@/features/payments/student-payment-view";
+import { upiQrFor } from "@/features/payments/upi-qr";
 import { getAppSettings } from "@/features/settings/queries";
 import { requireRole } from "@/lib/auth/dal";
 import { formatDate, formatDateTime, todayIst } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
-import { buildUpiUri, isValidVpa } from "@/lib/upi";
-import { humanize } from "@/lib/utils";
 import { uuid } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Payment" };
 
 export default async function PaymentPage({ params }: PageProps<"/payments/[id]">) {
-  await requireRole("admin");
+  const user = await requireRole("admin", "student");
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
+  if (user.role === "student") return <StudentPaymentView paymentId={id} />;
 
   const supabase = await createClient();
   const [{ data: payment }, settings] = await Promise.all([
@@ -45,20 +45,10 @@ export default async function PaymentPage({ params }: PageProps<"/payments/[id]"
   if (!payment || !payment.students) notFound();
 
   const description = describePayment(payment);
-  const shortRef = `SBS${payment.id.replaceAll("-", "").slice(0, 10).toUpperCase()}`;
-
-  let upiUri: string | null = null;
-  let qrDataUrl: string | null = null;
-  if (payment.status === "pending" && settings.upi_vpa && isValidVpa(settings.upi_vpa)) {
-    upiUri = buildUpiUri({
-      vpa: settings.upi_vpa,
-      payeeName: settings.upi_payee_name ?? settings.company_name,
-      amountPaise: payment.amount_paise,
-      note: `${description} - ${payment.students.full_name}`,
-      reference: shortRef,
-    });
-    qrDataUrl = await QRCode.toDataURL(upiUri, { margin: 1, width: 240, color: { dark: "#1e3a8a", light: "#ffffff" } });
-  }
+  const upi =
+    payment.status === "pending"
+      ? await upiQrFor(payment, settings, `${description} - ${payment.students.full_name}`)
+      : null;
 
   return (
     <div className="max-w-4xl">
@@ -87,8 +77,11 @@ export default async function PaymentPage({ params }: PageProps<"/payments/[id]"
                 { label: "Amount", value: formatINR(payment.amount_paise) },
                 { label: "Raised on", value: formatDateTime(payment.created_at) },
                 { label: "Paid on", value: payment.paid_at ? formatDate(payment.paid_at) : null },
-                { label: "Method", value: payment.method ? humanize(payment.method) : null },
-                { label: "Reference (UTR)", value: payment.transaction_ref },
+                { label: "Method", value: payment.method ? paymentMethodLabel(payment.method) : null },
+                {
+                  label: payment.method === "razorpay" ? "Razorpay payment ID" : "Reference (UTR)",
+                  value: payment.transaction_ref,
+                },
                 { label: "Notes", value: payment.notes },
                 {
                   label: "Student contact",
@@ -120,19 +113,19 @@ export default async function PaymentPage({ params }: PageProps<"/payments/[id]"
             <Card>
               <CardHeader title="Collect via UPI" description="Share this QR or link with the student." />
               <CardBody>
-                {qrDataUrl && upiUri ? (
+                {upi ? (
                   <div className="flex flex-col items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
                     <img
-                      src={qrDataUrl}
+                      src={upi.qrDataUrl}
                       alt={`UPI QR code for ${formatINR(payment.amount_paise)}`}
                       width={240}
                       height={240}
                     />
                     <p className="text-muted text-sm">
-                      Pay to <span className="text-ink font-medium">{settings.upi_vpa}</span> · ref {shortRef}
+                      Pay to <span className="text-ink font-medium">{settings.upi_vpa}</span> · ref {upi.reference}
                     </p>
-                    <code className="w-full rounded bg-slate-50 p-2 text-xs break-all">{upiUri}</code>
+                    <code className="w-full rounded bg-slate-50 p-2 text-xs break-all">{upi.uri}</code>
                   </div>
                 ) : (
                   <Notice tone="amber">

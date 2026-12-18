@@ -4,6 +4,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { deliverEmailsAfterResponse } from "@/features/notifications/delivery";
 import type { ActionState } from "@/lib/action-state";
 import { AuthorizationError } from "@/lib/auth/dal";
 
@@ -78,9 +79,11 @@ export function failure(message: string, formData?: FormData): ActionState {
 /**
  * Wraps a Server Action body: converts authorization failures and unexpected
  * exceptions into an ActionState, while letting Next.js control-flow errors
- * (redirect, notFound) propagate.
+ * (redirect, notFound) propagate. Emails the action's changes queued (via
+ * database triggers) are sent once the response has gone out.
  */
 export async function runAction(body: () => Promise<ActionState>, formData?: FormData): Promise<ActionState> {
+  deliverEmailsAfterResponse();
   try {
     return await body();
   } catch (error) {
