@@ -62,13 +62,15 @@ export function PageHeader({
   );
 }
 
-type Tone = "blue" | "green" | "amber" | "red" | "slate";
+type Tone = "blue" | "cyan" | "indigo" | "green" | "amber" | "red" | "slate";
 
 const tones: Record<Tone, string> = {
   // Blue and red share the dashboard's pastel tile colours.
   blue: "bg-tile-sky text-brand-800 ring-brand-200/60",
+  cyan: "bg-tile-cyan text-cyan-900 ring-cyan-200/70",
+  indigo: "bg-tile-indigo text-indigo-800 ring-indigo-200/70",
   green: "bg-emerald-100/70 text-emerald-800 ring-emerald-200/60",
-  amber: "bg-amber-100/70 text-amber-800 ring-amber-200/60",
+  amber: "bg-tile-amber text-amber-900 ring-amber-200/70",
   red: "bg-tile-rose text-rose-800 ring-rose-200/60",
   slate: "bg-slate-100 text-slate-700 ring-slate-200/70",
 };
@@ -86,6 +88,13 @@ const statusTones: Record<string, Tone> = {
   rejected: "red",
   pass: "green",
   converted: "green",
+  // lead temperature: the dashboard's tile colours
+  hot: "red",
+  warm: "indigo",
+  cold: "blue",
+  future: "amber",
+  unqualified: "cyan",
+  junk: "slate",
   pending: "amber",
   orientation_pending: "amber",
   orientation_booked: "amber",
@@ -286,13 +295,14 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
   );
 }
 
-export type TileTone = "sky" | "cyan" | "indigo" | "rose";
+export type TileTone = "sky" | "cyan" | "indigo" | "rose" | "amber";
 
 const tileTones: Record<TileTone, string> = {
   sky: "bg-tile-sky",
   cyan: "bg-tile-cyan",
   indigo: "bg-tile-indigo",
   rose: "bg-tile-rose",
+  amber: "bg-tile-amber",
 };
 
 /** Pastel summary tile: title, count bubble and a link into the detail. */

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import type { ActionState } from "@/lib/action-state";
-import { databaseError, runAction, success, validationError } from "@/lib/actions";
+import { databaseError, failure, runAction, success, validationError } from "@/lib/actions";
 import { authorize } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
@@ -33,7 +33,8 @@ export async function createLead(_prev: ActionState, formData: FormData): Promis
 }
 
 export async function updateLead(leadId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  return runAction(async () => {
+  let saved = false;
+  const result = await runAction(async () => {
     await authorize("admin");
     const idCheck = uuid.safeParse(leadId);
     const parsed = leadSchema.safeParse(Object.fromEntries(formData));
@@ -41,11 +42,17 @@ export async function updateLead(leadId: string, _prev: ActionState, formData: F
     if (!parsed.success) return validationError(parsed.error, formData);
 
     const supabase = await createClient();
-    const { error } = await supabase.from("leads").update(parsed.data).eq("id", idCheck.data);
+    const { data, error } = await supabase.from("leads").update(parsed.data).eq("id", idCheck.data).select("id");
     if (error) return databaseError(error, formData);
-
-    revalidatePath("/leads");
-    revalidatePath(`/leads/${idCheck.data}`);
+    if (!data.length) return failure("This lead no longer exists.", formData);
+    saved = true;
     return success("Lead saved.");
   }, formData);
+
+  if (saved) {
+    revalidatePath("/leads");
+    revalidatePath(`/leads/${leadId}`);
+    redirect(`/leads/${leadId}?saved=1`);
+  }
+  return result;
 }

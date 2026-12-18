@@ -78,13 +78,13 @@ export function describeAuditEvent(row: AuditRow): Activity | null {
           href: `/leads/${row.record_id}`,
         };
       }
-      if (becameStatus("converted")) {
+      if (becameStatus("hot")) {
         return {
           ...base,
           kind: "lead",
           title: str(next.full_name) ?? "Lead",
-          detail: "Converted to student",
-          tag: "Converted",
+          detail: "Ready to join",
+          tag: "Hot lead",
           href: `/leads/${row.record_id}`,
         };
       }

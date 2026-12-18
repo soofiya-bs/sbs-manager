@@ -38,10 +38,8 @@ export async function createStudent(_prev: ActionState, formData: FormData): Pro
     if (error) return databaseError(error, formData);
     id = data.id;
 
-    if (row.lead_id) {
-      await supabase.from("leads").update({ status: "converted" }).eq("id", row.lead_id);
-      revalidatePath("/leads");
-    }
+    // The lead counts as converted through students.lead_id.
+    if (row.lead_id) revalidatePath("/leads");
     if (sendInvite) {
       const invited = await invitePortalUser(supabase, data);
       // The student exists either way; the invite can be re-sent from their page.

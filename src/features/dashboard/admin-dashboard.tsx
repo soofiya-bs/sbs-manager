@@ -67,8 +67,9 @@ export async function AdminDashboard({ user }: { user: CurrentUser }) {
       .limit(LIMIT),
     supabase
       .from("leads")
-      .select("id, full_name, next_follow_up_on")
-      .not("status", "in", "(converted,lost)")
+      .select("id, full_name, next_follow_up_on, students(id)")
+      .neq("status", "junk")
+      .is("students", null)
       .lte("next_follow_up_on", today)
       .order("next_follow_up_on")
       .limit(LIMIT),

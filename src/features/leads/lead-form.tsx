@@ -7,7 +7,7 @@ import { initialActionState, type ActionState } from "@/lib/action-state";
 import type { Tables } from "@/lib/supabase/database.types";
 import { humanize } from "@/lib/utils";
 
-import { LEAD_STATUSES } from "./schemas";
+import { LEAD_STATUS_HINTS, LEAD_STATUSES } from "./schemas";
 
 type Lead = Partial<Tables<"leads">>;
 type Track = Pick<Tables<"tracks">, "id" | "name">;
@@ -34,11 +34,20 @@ export function LeadForm({
         <Field label="Source" name="source" state={state} hint="e.g. Instagram, referral, LinkedIn">
           {(p) => <Input {...p} defaultValue={p.defaultValue ?? lead?.source ?? ""} maxLength={80} />}
         </Field>
+        <Field label="Mobile number" name="phone" state={state} hint="Add a mobile number or an email.">
+          {(p) => (
+            <Input
+              {...p}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+91 98765 43210"
+              defaultValue={p.defaultValue ?? lead?.phone ?? ""}
+            />
+          )}
+        </Field>
         <Field label="Email" name="email" state={state}>
           {(p) => <Input {...p} type="email" defaultValue={p.defaultValue ?? lead?.email ?? ""} />}
-        </Field>
-        <Field label="Phone" name="phone" state={state}>
-          {(p) => <Input {...p} type="tel" defaultValue={p.defaultValue ?? lead?.phone ?? ""} />}
         </Field>
         <Field label="Interested in" name="interested_track" state={state}>
           {(p) => (
@@ -54,10 +63,10 @@ export function LeadForm({
         </Field>
         <Field label="Status" name="status" state={state}>
           {(p) => (
-            <Select {...p} defaultValue={p.defaultValue ?? lead?.status ?? "new"}>
+            <Select {...p} defaultValue={p.defaultValue ?? lead?.status ?? "unqualified"}>
               {LEAD_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {humanize(s)}
+                  {humanize(s)} — {LEAD_STATUS_HINTS[s].toLowerCase()}
                 </option>
               ))}
             </Select>
@@ -67,8 +76,13 @@ export function LeadForm({
           {(p) => <Input {...p} type="date" defaultValue={p.defaultValue ?? lead?.next_follow_up_on ?? ""} />}
         </Field>
       </div>
-      <Field label="Notes" name="notes" state={state}>
-        {(p) => <Textarea {...p} rows={4} defaultValue={p.defaultValue ?? lead?.notes ?? ""} maxLength={5000} />}
+      <Field
+        label="Details"
+        name="details"
+        state={state}
+        hint="What they asked about, their background, budget, conversation notes."
+      >
+        {(p) => <Textarea {...p} rows={5} defaultValue={p.defaultValue ?? lead?.details ?? ""} maxLength={5000} />}
       </Field>
       <FormMessage state={state} />
       <SubmitButton>{submitLabel}</SubmitButton>

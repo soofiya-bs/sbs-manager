@@ -5,7 +5,7 @@
  *   navy-900  #0B1B3F  active navigation pill, headings on tiles
  *   brand-700 #1E40AF  primary actions
  *   brand-500 #3B82F6  focus rings, highlights
- *   tile-*             pastel summary tiles (all within the blue family + one alert)
+ *   tile-*             pastel summary tiles (blue family, plus rose for alerts and amber for later)
  */
 @theme {
   --color-brand-50: #eff6ff;
@@ -28,6 +28,7 @@
   --color-tile-cyan: #c9f0f3;
   --color-tile-indigo: #dcdcff;
   --color-tile-rose: #fbd5da;
+  --color-tile-amber: #fdecc8;
 
   --color-ink: #0f172a;
   --color-muted: #64748b;
